@@ -48,15 +48,17 @@ Provider types used:
 
 ## 5. Local Storage
 
-**Hive** — used for offline notes:
-- `study_notes` box stores `Map<String, dynamic>` (JSON)
-- Keys are UUIDs
-- `HiveService.init()` opens all boxes once at startup
-- Notes persist across restarts; sync status updated in-place
+**Hive** — used for offline storage (notes, logbook):
+- `logbook_entries` box is secured using `HiveAesCipher` with an AES-256 encryption key.
+- `study_notes` box stores `Map<String, dynamic>` (JSON).
+- Keys are UUIDs.
+- `HiveService.init()` opens all boxes once at startup, generating the AES key dynamically.
+- Data persists across restarts; sync status updated in-place.
 
-**SharedPreferences** — session:
-- Login flag + mock JWT
-- In production: replaced with `flutter_secure_storage`
+**SharedPreferences & flutter_secure_storage**:
+- `flutter_secure_storage` is used to securely generate and store the 256-bit AES encryption key for Hive.
+- `SharedPreferences` is used for non-sensitive data (e.g. `quiz_score_{id}`, `theme_dark_mode`).
+- Login flag + mock JWT are currently in SharedPreferences for demo purposes, but in production, JWTs belong in `flutter_secure_storage`.
 
 ## 6. Error Handling
 

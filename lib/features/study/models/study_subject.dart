@@ -26,12 +26,16 @@ class Chapter {
   final String chapter;
   final bool completed;
   final int? durationMins;
+  final String? videoId;
+  final String? content;
 
   const Chapter({
     required this.id,
     required this.chapter,
     required this.completed,
     this.durationMins,
+    this.videoId,
+    this.content,
   });
 
   factory Chapter.fromJson(Map<String, dynamic> json) => Chapter(
@@ -39,6 +43,8 @@ class Chapter {
         chapter: json['chapter'] as String,
         completed: json['completed'] as bool,
         durationMins: json['duration_mins'] as int?,
+        videoId: json['video_id'] as String?,
+        content: json['content'] as String?,
       );
 
   Map<String, dynamic> toJson() => {
@@ -46,6 +52,8 @@ class Chapter {
         'chapter': chapter,
         'completed': completed,
         'duration_mins': durationMins,
+        'video_id': videoId,
+        'content': content,
       };
 
   Chapter copyWith({bool? completed}) => Chapter(
@@ -53,6 +61,8 @@ class Chapter {
         chapter: chapter,
         completed: completed ?? this.completed,
         durationMins: durationMins,
+        videoId: videoId,
+        content: content,
       );
 }
 

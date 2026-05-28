@@ -17,6 +17,8 @@ dio.interceptors.add(_MockInterceptor());
 baseUrl: 'https://api.airman.aero/v1'
 ```
 
+**Note on Latency:** The mock interceptor has been optimized to a rapid 150-200ms response time to ensure snappy UI testing while still rendering loading skeletons.
+
 ## 2. JWT Auth Handling
 
 Current (mock):
@@ -64,6 +66,14 @@ Sync flow:
 4. On success: status set to `synced`, `syncedAt` recorded
 5. On failure: status set to `failed` — **note is never deleted**
 6. User can retry failed notes individually or via "Sync All"
+
+## 6. Provider Caching Strategy
+
+To prevent redundant API calls when navigating between tabs (which would cause UI flickering or unnecessary network load), the app utilizes Riverpod's `ref.keepAlive()` in key global providers:
+- `dashboardProvider`: Caches the main dashboard stats and logbook totals globally.
+- `studySubjectsProvider`: Caches the list of study subjects.
+
+When data needs to be hard-refreshed, calling `ref.invalidate(dashboardProvider)` instantly clears the cache and triggers a fresh background fetch.
 
 ## 6. TOGA ↔ Skynet Sync
 

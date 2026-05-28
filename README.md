@@ -210,7 +210,7 @@ Key limitations:
 1. Real backend integration (FastAPI + JWT)
 2. `flutter_secure_storage` for token security
 3. Biometric authentication
-4. Full quiz/flashcard engine
+4. Practice test engine (Quiz and Flashcards implemented)
 5. Push notifications (FCM)
 6. Offline-first sync queue with retry backoff
 7. Instructor-facing view

@@ -16,21 +16,17 @@
 
 - **30% simulated failure rate**: The sync failure is random for demo purposes. In production, failures would be real network/server errors.
 - **No background sync**: Sync only happens when the user taps "Sync Now". A production app would use `WorkManager` or `background_fetch` for periodic sync.
-- **No conflict resolution**: If a note is edited on two devices, there is no merge strategy.
-- **Hive not encrypted**: Note content is stored in plaintext. Production must use Hive encryption or a secure alternative.
+- **Conflict resolution**: If a note is edited on two devices, there is no merge strategy.
 
 ## 4. Features Not Implemented
 
-- Real quiz engine (placeholder snackbar only)
-- Real flashcard engine (placeholder snackbar only)
 - Practice test engine (placeholder snackbar only)
+- Real quiz/flashcard engine data uses mock JSON banks (no real backend yet)
 - AIRMAN AI integration (placeholder dialog only)
 - Push notifications (FCM not integrated)
 - Flight planning module
 - Instructor-facing screens
 - FTO admin views
-- Dark/light theme toggle (dark only)
-
 ## 5. Testing
 
 - Widget tests are not implemented (unit tests only)

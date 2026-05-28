@@ -203,6 +203,8 @@ class _SubjectCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final color = _parseColor(subject.colorHex);
     final appColors = AppColors.of(context);
+    final localQuizScore = ref.watch(quizScoreProvider(subject.id));
+    final displayScore = localQuizScore ?? subject.quizScore;
 
     return GestureDetector(
       onTap: () => context.push('/study/${subject.id}'),
@@ -283,7 +285,7 @@ class _SubjectCard extends ConsumerWidget {
                 Icon(Icons.quiz_outlined, size: 12, color: appColors.textMuted),
                 const SizedBox(width: 4),
                 Text(
-                  '${subject.quizScore}',
+                  '$displayScore',
                   style: TextStyle(fontSize: 12, color: appColors.textSecondary),
                 ),
               ],

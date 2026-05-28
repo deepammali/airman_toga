@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
+import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/error_state.dart';
@@ -20,6 +21,7 @@ class SubjectDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final subjectAsync = ref.watch(subjectDetailProvider(subjectId));
     final chapterCompletion = ref.watch(chapterCompletionProvider(subjectId));
+    final localQuizScore = ref.watch(quizScoreProvider(subjectId));
     final appColors = AppColors.of(context);
 
     return Scaffold(
@@ -44,6 +46,7 @@ class SubjectDetailScreen extends ConsumerWidget {
             subject: subject,
             chapterCompletion: chapterCompletion,
             subjectId: subjectId,
+            localQuizScore: localQuizScore,
           );
         },
       ),
@@ -55,11 +58,13 @@ class _SubjectDetailContent extends ConsumerWidget {
   final StudySubject subject;
   final Map<String, bool> chapterCompletion;
   final String subjectId;
+  final int? localQuizScore;
 
   const _SubjectDetailContent({
     required this.subject,
     required this.chapterCompletion,
     required this.subjectId,
+    required this.localQuizScore,
   });
 
   Color _parseColor(String? hex) {
@@ -75,6 +80,16 @@ class _SubjectDetailContent extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final color = _parseColor(subject.colorHex);
     final appColors = AppColors.of(context);
+
+    // Calculate dynamic stats from chapter completion map
+    final totalChapters = subject.chapters.isNotEmpty ? subject.chapters.length : subject.totalLessons;
+    final completedChapters = subject.chapters.isNotEmpty
+        ? subject.chapters.where((c) => chapterCompletion[c.id] ?? c.completed).length
+        : subject.lessonsCompleted;
+    final dynamicProgress = subject.chapters.isNotEmpty
+        ? (totalChapters > 0 ? ((completedChapters / totalChapters) * 100).round() : 0)
+        : subject.progress;
+    final dynamicStatus = statusFromProgress(dynamicProgress);
 
     return CustomScrollView(
       slivers: [
@@ -102,7 +117,7 @@ class _SubjectDetailContent extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    StatusBadge.fromSubjectStatus(subject.status),
+                    StatusBadge.fromSubjectStatus(dynamicStatus),
                     const SizedBox(height: 8),
                     Text(
                       subject.subject,
@@ -135,7 +150,7 @@ class _SubjectDetailContent extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Stats Row
-                _buildStatsRow(context, color),
+                _buildStatsRow(context, color, completedChapters, totalChapters, dynamicProgress, localQuizScore ?? subject.quizScore),
                 const SizedBox(height: 20),
 
                 // Action Buttons
@@ -157,7 +172,14 @@ class _SubjectDetailContent extends ConsumerWidget {
     );
   }
 
-  Widget _buildStatsRow(BuildContext context, Color color) {
+  Widget _buildStatsRow(
+    BuildContext context,
+    Color color,
+    int completed,
+    int total,
+    int progress,
+    int quizScore,
+  ) {
     final appColors = AppColors.of(context);
 
     return Row(
@@ -165,18 +187,18 @@ class _SubjectDetailContent extends ConsumerWidget {
         Expanded(
           child: _statCard(
             context,
-            '${subject.progress}%',
+            '$progress%',
             'Progress',
             CircularPercentIndicator(
               radius: 24,
               lineWidth: 4,
-              percent: subject.progress / 100,
+              percent: progress / 100,
               progressColor: color,
               backgroundColor: appColors.border,
               animation: true,
               circularStrokeCap: CircularStrokeCap.round,
               center: Text(
-                '${subject.progress}%',
+                '$progress%',
                 style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: appColors.textPrimary),
               ),
             ),
@@ -186,7 +208,7 @@ class _SubjectDetailContent extends ConsumerWidget {
         Expanded(
           child: _statCard(
             context,
-            '${subject.lessonsCompleted}/${subject.totalLessons}',
+            '$completed/$total',
             'Lessons',
             const Icon(Icons.check_circle_outline_rounded, color: AppTheme.accentGreen, size: 32),
           ),
@@ -195,7 +217,7 @@ class _SubjectDetailContent extends ConsumerWidget {
         Expanded(
           child: _statCard(
             context,
-            '${subject.quizScore}',
+            '$quizScore',
             'Quiz Score',
             const Icon(Icons.emoji_events_outlined, color: AppTheme.gold, size: 32),
           ),
@@ -246,7 +268,9 @@ class _SubjectDetailContent extends ConsumerWidget {
                 icon: Icons.quiz_rounded,
                 label: 'Quiz',
                 color: AppTheme.accentBlue,
-                onTap: () => _showCta(context, 'Quiz mode coming soon!'),
+                onTap: () => context.push(
+                  '${AppConstants.routeQuiz.replaceFirst(':subjectId', subject.id)}?name=${Uri.encodeComponent(subject.subject)}',
+                ),
               ),
             ),
             const SizedBox(width: 10),
@@ -255,7 +279,9 @@ class _SubjectDetailContent extends ConsumerWidget {
                 icon: Icons.style_rounded,
                 label: 'Flashcards',
                 color: AppTheme.accentOrange,
-                onTap: () => _showCta(context, 'Flashcard mode coming soon!'),
+                onTap: () => context.push(
+                  '${AppConstants.routeFlashcards.replaceFirst(':subjectId', subject.id)}?name=${Uri.encodeComponent(subject.subject)}',
+                ),
               ),
             ),
             const SizedBox(width: 10),
@@ -392,6 +418,10 @@ class _SubjectDetailContent extends ConsumerWidget {
               chapter: entry.value,
               isCompleted: chapterCompletion[entry.value.id] ?? entry.value.completed,
               onToggle: () => ref.read(chapterCompletionProvider(subjectId).notifier).toggle(entry.value.id),
+              onTap: () => context.push(
+                AppConstants.routeChapter.replaceFirst(':subjectId', subjectId),
+                extra: entry.value,
+              ),
               index: entry.key,
             ),
           ),
@@ -445,12 +475,14 @@ class _ChapterTile extends StatelessWidget {
   final Chapter chapter;
   final bool isCompleted;
   final VoidCallback onToggle;
+  final VoidCallback onTap;
   final int index;
 
   const _ChapterTile({
     required this.chapter,
     required this.isCompleted,
     required this.onToggle,
+    required this.onTap,
     required this.index,
   });
 
@@ -459,7 +491,7 @@ class _ChapterTile extends StatelessWidget {
     final appColors = AppColors.of(context);
 
     return GestureDetector(
-      onTap: onToggle,
+      onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -472,18 +504,21 @@ class _ChapterTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              width: 22,
-              height: 22,
-              decoration: BoxDecoration(
-                color: isCompleted ? AppTheme.accentGreen : appColors.border,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                isCompleted ? Icons.check_rounded : null,
-                size: 14,
-                color: Colors.white,
+            GestureDetector(
+              onTap: onToggle,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  color: isCompleted ? AppTheme.accentGreen : appColors.border,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  isCompleted ? Icons.check_rounded : null,
+                  size: 14,
+                  color: Colors.white,
+                ),
               ),
             ),
             const SizedBox(width: 12),

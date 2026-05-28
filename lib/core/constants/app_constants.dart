@@ -12,6 +12,7 @@ class AppConstants {
   // Hive Box Names
   static const String notesBox = 'study_notes';
   static const String sessionBox = 'session';
+  static const String logbookBox = 'logbook_entries';
 
   // SharedPreferences Keys
   static const String keyIsLoggedIn = 'is_logged_in';
@@ -28,17 +29,20 @@ class AppConstants {
   static const String routeDashboard = '/dashboard';
   static const String routeStudy = '/study';
   static const String routeSubjectDetail = '/study/:subjectId';
+  static const String routeChapter = '/study/:subjectId/chapter';
   static const String routeNotes = '/notes';
   static const String routeLogbook = '/logbook';
   static const String routeNotifications = '/notifications';
   static const String routeProfile = '/profile';
   static const String routeLearn = '/learn';
+  static const String routeQuiz = '/study/:subjectId/quiz';
+  static const String routeFlashcards = '/study/:subjectId/flashcards';
 
   // Pagination
   static const int pageSize = 20;
 
   // Sync Delays (ms)
-  static const int mockApiDelayMs = 800;
-  static const int syncDelayMs = 1500;
+  static const int mockApiDelayMs = 150;
+  static const int syncDelayMs = 300;
   static const int syncFailProbability = 30; // 30% chance of failure for demo
 }

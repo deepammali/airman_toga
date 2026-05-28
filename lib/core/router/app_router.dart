@@ -11,6 +11,10 @@ import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/study/presentation/study_subjects_screen.dart';
 import '../../features/study/presentation/subject_detail_screen.dart';
+import '../../features/study/presentation/chapter_content_screen.dart';
+import '../../features/study/presentation/quiz_screen.dart';
+import '../../features/study/models/study_subject.dart';
+import '../../features/study/presentation/flashcard_screen.dart';
 import '../../shared/widgets/main_scaffold.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -59,7 +63,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             index = 1;
           }
           if (location.startsWith('/profile')) index = 2;
-          return MainScaffold(child: child, currentIndex: index);
+          return MainScaffold(currentIndex: index, child: child);
         },
         routes: [
           GoRoute(
@@ -83,6 +87,30 @@ final routerProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => SubjectDetailScreen(
           subjectId: state.pathParameters['subjectId']!,
+        ),
+      ),
+      GoRoute(
+        path: AppConstants.routeChapter,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => ChapterContentScreen(
+          subjectId: state.pathParameters['subjectId']!,
+          chapter: state.extra as Chapter,
+        ),
+      ),
+      GoRoute(
+        path: AppConstants.routeQuiz,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => QuizScreen(
+          subjectId: state.pathParameters['subjectId']!,
+          subjectName: state.uri.queryParameters['name'] ?? 'Quiz',
+        ),
+      ),
+      GoRoute(
+        path: AppConstants.routeFlashcards,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => FlashcardScreen(
+          subjectId: state.pathParameters['subjectId']!,
+          subjectName: state.uri.queryParameters['name'] ?? 'Flashcards',
         ),
       ),
       GoRoute(

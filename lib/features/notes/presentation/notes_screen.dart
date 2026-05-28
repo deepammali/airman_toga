@@ -180,7 +180,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
 
           // Subject Selector
           DropdownButtonFormField<String>(
-            value: selectedSubject,
+            initialValue: selectedSubject,
             dropdownColor: appColors.surfaceAlt,
             decoration: InputDecoration(
               labelText: 'Subject',

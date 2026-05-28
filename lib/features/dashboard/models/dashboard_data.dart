@@ -69,6 +69,8 @@ class WeatherData {
   final String cloud;
   final String time;
   final String weatherIcon;
+  final String metar;
+  final String taf;
 
   const WeatherData({
     required this.airportCode,
@@ -81,6 +83,8 @@ class WeatherData {
     required this.cloud,
     required this.time,
     required this.weatherIcon,
+    this.metar = 'METAR VOMM 280400Z 18005KT 120V230 4000 HZ SCT020 SCT080 34/23 Q1008 NOSIG=',
+    this.taf = 'TAF VOMM 280200Z 2803/2909 18010KT 5000 HZ SCT020 TEMPO 2809/2813 14010G20KT 3000 TSRA SCT015 FEW020CB=',
   });
 
   factory WeatherData.fromJson(Map<String, dynamic> json) => WeatherData(
@@ -94,6 +98,8 @@ class WeatherData {
         cloud: json['cloud'] as String,
         time: json['time'] as String,
         weatherIcon: json['weather_icon'] as String? ?? 'partly_cloudy',
+        metar: json['metar'] as String? ?? 'METAR VOMM 280400Z 18005KT 120V230 4000 HZ SCT020 SCT080 34/23 Q1008 NOSIG=',
+        taf: json['taf'] as String? ?? 'TAF VOMM 280200Z 2803/2909 18010KT 5000 HZ SCT020 TEMPO 2809/2813 14010G20KT 3000 TSRA SCT015 FEW020CB=',
       );
 
   Map<String, dynamic> toJson() => {
@@ -107,6 +113,8 @@ class WeatherData {
         'cloud': cloud,
         'time': time,
         'weather_icon': weatherIcon,
+        'metar': metar,
+        'taf': taf,
       };
 }
 
@@ -184,4 +192,40 @@ class DashboardData {
         'information_count': informationCount,
         'active_upcoming': activeUpcoming,
       };
+
+  DashboardData copyWith({
+    String? cadetName,
+    String? course,
+    String? trainingStage,
+    String? assignedFto,
+    String? assignedInstructor,
+    int? overallStudyProgress,
+    UpcomingFlight? upcomingFlight,
+    DashboardLogbook? logbook,
+    int? notificationsUnread,
+    WeatherData? weather,
+    int? studyStreak,
+    int? focusTimeMins,
+    int? advisoryCount,
+    int? informationCount,
+    int? activeUpcoming,
+  }) {
+    return DashboardData(
+      cadetName: cadetName ?? this.cadetName,
+      course: course ?? this.course,
+      trainingStage: trainingStage ?? this.trainingStage,
+      assignedFto: assignedFto ?? this.assignedFto,
+      assignedInstructor: assignedInstructor ?? this.assignedInstructor,
+      overallStudyProgress: overallStudyProgress ?? this.overallStudyProgress,
+      upcomingFlight: upcomingFlight ?? this.upcomingFlight,
+      logbook: logbook ?? this.logbook,
+      notificationsUnread: notificationsUnread ?? this.notificationsUnread,
+      weather: weather ?? this.weather,
+      studyStreak: studyStreak ?? this.studyStreak,
+      focusTimeMins: focusTimeMins ?? this.focusTimeMins,
+      advisoryCount: advisoryCount ?? this.advisoryCount,
+      informationCount: informationCount ?? this.informationCount,
+      activeUpcoming: activeUpcoming ?? this.activeUpcoming,
+    );
+  }
 }

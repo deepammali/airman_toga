@@ -64,9 +64,9 @@ class _MockInterceptor extends Interceptor {
     RequestInterceptorHandler handler,
   ) async {
     await Future.delayed(
-      Duration(milliseconds: AppConstants.mockApiDelayMs + _random.nextInt(400)),
+      Duration(milliseconds: AppConstants.mockApiDelayMs + _random.nextInt(50)),
     );
-    // Return mock data based on path
+
     final mockData = _getMockData(options.path, options.method);
     if (mockData != null) {
       handler.resolve(
@@ -88,8 +88,11 @@ class _MockInterceptor extends Interceptor {
     if (path.contains('/toga/study/subjects') && !path.contains('/subjects/')) {
       return _mockStudySubjects();
     }
+    if (path.contains('/toga/study/subjects/') && path.endsWith('/quiz')) {
+      final id = path.split('/')[4]; // /toga/study/subjects/sub_met/quiz
+      return _mockQuizQuestions(id);
+    }
     if (path.contains('/toga/study/subjects/')) return _mockSubjectDetail(path);
-    if (path.contains('/toga/logbook/summary')) return _mockLogbookSummary();
     if (path.contains('/toga/notifications') && method == 'GET') {
       return _mockNotifications();
     }
@@ -174,8 +177,8 @@ class _MockInterceptor extends Interceptor {
           'id': 'sub_air_reg',
           'subject': 'Air Regulations',
           'progress': 100,
-          'lessons_completed': 30,
-          'total_lessons': 30,
+          'lessons_completed': 5,
+          'total_lessons': 5,
           'quiz_score': 92,
           'status': 'Completed',
           'color_hex': '#22C55E',
@@ -184,9 +187,9 @@ class _MockInterceptor extends Interceptor {
         {
           'id': 'sub_met',
           'subject': 'Meteorology',
-          'progress': 72,
-          'lessons_completed': 18,
-          'total_lessons': 25,
+          'progress': 43,
+          'lessons_completed': 3,
+          'total_lessons': 7,
           'quiz_score': 81,
           'status': 'In Progress',
           'color_hex': '#3B82F6',
@@ -195,9 +198,9 @@ class _MockInterceptor extends Interceptor {
         {
           'id': 'sub_nav',
           'subject': 'Navigation',
-          'progress': 55,
-          'lessons_completed': 11,
-          'total_lessons': 20,
+          'progress': 50,
+          'lessons_completed': 2,
+          'total_lessons': 4,
           'quiz_score': 74,
           'status': 'In Progress',
           'color_hex': '#8B5CF6',
@@ -206,11 +209,11 @@ class _MockInterceptor extends Interceptor {
         {
           'id': 'sub_tech_gen',
           'subject': 'Technical General',
-          'progress': 40,
-          'lessons_completed': 8,
-          'total_lessons': 20,
+          'progress': 0,
+          'lessons_completed': 0,
+          'total_lessons': 3,
           'quiz_score': 68,
-          'status': 'In Progress',
+          'status': 'Not Started',
           'color_hex': '#F97316',
           'icon': 'settings',
         },
@@ -219,7 +222,7 @@ class _MockInterceptor extends Interceptor {
           'subject': 'Technical Specific',
           'progress': 0,
           'lessons_completed': 0,
-          'total_lessons': 15,
+          'total_lessons': 3,
           'quiz_score': 0,
           'status': 'Not Started',
           'color_hex': '#94A3B8',
@@ -228,22 +231,22 @@ class _MockInterceptor extends Interceptor {
         {
           'id': 'sub_air_nav',
           'subject': 'Air Navigation',
-          'progress': 85,
-          'lessons_completed': 17,
-          'total_lessons': 20,
+          'progress': 0,
+          'lessons_completed': 0,
+          'total_lessons': 3,
           'quiz_score': 88,
-          'status': 'In Progress',
+          'status': 'Not Started',
           'color_hex': '#D4A94E',
           'icon': 'flight',
         },
         {
           'id': 'sub_rtr',
           'subject': 'RTR / Communication',
-          'progress': 30,
-          'lessons_completed': 6,
-          'total_lessons': 20,
+          'progress': 0,
+          'lessons_completed': 0,
+          'total_lessons': 3,
           'quiz_score': 55,
-          'status': 'In Progress',
+          'status': 'Not Started',
           'color_hex': '#EC4899',
           'icon': 'radio',
         },
@@ -287,92 +290,256 @@ class _MockInterceptor extends Interceptor {
   List<Map<String, dynamic>> _subjectChapters(String id) {
     const chaptersMap = {
       'sub_met': [
-        {'id': 'ch_001', 'chapter': 'Atmosphere', 'completed': true, 'duration_mins': 45},
-        {'id': 'ch_002', 'chapter': 'Pressure Systems', 'completed': true, 'duration_mins': 60},
-        {'id': 'ch_003', 'chapter': 'Wind Patterns', 'completed': true, 'duration_mins': 50},
-        {'id': 'ch_004', 'chapter': 'Clouds and Precipitation', 'completed': false, 'duration_mins': 55},
-        {'id': 'ch_005', 'chapter': 'Thunderstorms', 'completed': false, 'duration_mins': 70},
-        {'id': 'ch_006', 'chapter': 'Icing Conditions', 'completed': false, 'duration_mins': 40},
-        {'id': 'ch_007', 'chapter': 'Visibility and Fog', 'completed': false, 'duration_mins': 35},
+        {
+          'id': 'ch_001',
+          'chapter': 'Atmosphere',
+          'completed': true,
+          'duration_mins': 45,
+          'video_id': 'c1xLMaTUWCY',
+          'content': 'The atmosphere is a mixture of gases that surrounds the Earth. It provides the air we breathe, protects us from harmful solar radiation, and helps regulate the Earth\'s temperature. Key layers include the troposphere, where most weather occurs, and the stratosphere.',
+        },
+        {
+          'id': 'ch_002',
+          'chapter': 'Pressure Systems',
+          'completed': true,
+          'duration_mins': 60,
+          'video_id': 'EHPu_DzRfqA',
+          'content': 'Atmospheric pressure is the weight of the air above a given point. High-pressure systems generally bring clear, calm weather, while low-pressure systems are often associated with clouds, wind, and precipitation. Understanding pressure altimetry is critical for pilots.',
+        },
+        {
+          'id': 'ch_003',
+          'chapter': 'Wind Patterns',
+          'completed': true,
+          'duration_mins': 50,
+          'video_id': 'lkF0TQJO0bA',
+          'content': 'Wind is the movement of air caused by differences in atmospheric pressure. The Coriolis force deflects wind to the right in the Northern Hemisphere, causing winds to flow parallel to isobars.'
+        },
+        {
+          'id': 'ch_004',
+          'chapter': 'Clouds and Precipitation',
+          'completed': false,
+          'duration_mins': 55,
+          'video_id': 'EHPu_DzRfqA',
+          'content': 'Clouds form when water vapor cools and condenses. Cumulus clouds indicate convective turbulence, while stratus clouds indicate stable air but poor visibility.'
+        },
+        {
+          'id': 'ch_005',
+          'chapter': 'Thunderstorms',
+          'completed': false,
+          'duration_mins': 70,
+          'video_id': 'c1xLMaTUWCY',
+          'content': 'Thunderstorms require three ingredients: moisture, instability, and lifting action. They go through three stages: cumulus, mature, and dissipating. Pilots must avoid them by at least 20 nautical miles.'
+        },
+        {
+          'id': 'ch_006',
+          'chapter': 'Icing Conditions',
+          'completed': false,
+          'duration_mins': 40,
+          'video_id': 'lkF0TQJO0bA',
+          'content': 'Structural icing severely degrades aircraft performance by destroying smooth airflow, increasing weight, and adding drag. Clear ice and rime ice are the primary threats.'
+        },
+        {
+          'id': 'ch_007',
+          'chapter': 'Visibility and Fog',
+          'completed': false,
+          'duration_mins': 35,
+          'video_id': 'EHPu_DzRfqA',
+          'content': 'Radiation fog forms on clear, calm nights when the ground cools rapidly. Advection fog forms when warm, moist air moves over a cold surface, typical in coastal areas.'
+        },
       ],
       'sub_air_reg': [
-        {'id': 'ch_101', 'chapter': 'DGCA Regulations', 'completed': true, 'duration_mins': 50},
-        {'id': 'ch_102', 'chapter': 'Air Traffic Rules', 'completed': true, 'duration_mins': 55},
-        {'id': 'ch_103', 'chapter': 'Licensing Requirements', 'completed': true, 'duration_mins': 40},
-        {'id': 'ch_104', 'chapter': 'Airspace Classification', 'completed': true, 'duration_mins': 45},
-        {'id': 'ch_105', 'chapter': 'International Conventions', 'completed': true, 'duration_mins': 60},
+        {
+          'id': 'ch_101',
+          'chapter': 'DGCA Regulations',
+          'completed': true,
+          'duration_mins': 50,
+          'video_id': '_rnZaagadyo',
+          'content': 'The Directorate General of Civil Aviation regulates all civil aviation activities in India. Key CARs (Civil Aviation Requirements) cover licensing, airworthiness, and flight operations.'
+        },
+        {
+          'id': 'ch_102',
+          'chapter': 'Air Traffic Rules',
+          'completed': true,
+          'duration_mins': 55,
+          'video_id': 'EHPu_DzRfqA',
+          'content': 'Right of way rules dictate that aircraft in distress always have priority. When two aircraft are converging, the one on the right has the right of way. Gliders and balloons have priority over powered aircraft.'
+        },
+        {
+          'id': 'ch_103',
+          'chapter': 'Licensing Requirements',
+          'completed': true,
+          'duration_mins': 40,
+          'video_id': 'lkF0TQJO0bA',
+          'content': 'To obtain a Commercial Pilot License (CPL), a cadet must log a minimum of 200 total flying hours, pass all required DGCA theory examinations, and clear a medical class 1 examination.'
+        },
+        {
+          'id': 'ch_104',
+          'chapter': 'Airspace Classification',
+          'completed': true,
+          'duration_mins': 45,
+          'video_id': 'c1xLMaTUWCY',
+          'content': 'Controlled airspace includes classes A, B, C, D, and E. Uncontrolled airspace is Class G. VFR flight rules change depending on the class of airspace the aircraft is operating in.'
+        },
+        {
+          'id': 'ch_105',
+          'chapter': 'International Conventions',
+          'completed': true,
+          'duration_mins': 60,
+          'video_id': '_rnZaagadyo',
+          'content': 'The Chicago Convention established ICAO (International Civil Aviation Organization). It set the foundation for international air laws, airspace sovereignty, and global standard practices.'
+        },
       ],
       'sub_nav': [
-        {'id': 'ch_201', 'chapter': 'Map Reading', 'completed': true, 'duration_mins': 50},
-        {'id': 'ch_202', 'chapter': 'Dead Reckoning', 'completed': true, 'duration_mins': 55},
-        {'id': 'ch_203', 'chapter': 'Radio Navigation', 'completed': false, 'duration_mins': 60},
-        {'id': 'ch_204', 'chapter': 'GPS Navigation', 'completed': false, 'duration_mins': 45},
+        {
+          'id': 'ch_201',
+          'chapter': 'Map Reading',
+          'completed': true,
+          'duration_mins': 50,
+          'video_id': 'lkF0TQJO0bA',
+          'content': 'Topographical maps use contour lines, colors, and shading to represent terrain elevation. Prominent landmarks, water bodies, and man-made structures like highways and towers are critical for visual navigation.'
+        },
+        {
+          'id': 'ch_202',
+          'chapter': 'Dead Reckoning',
+          'completed': true,
+          'duration_mins': 55,
+          'video_id': 'EHPu_DzRfqA',
+          'content': 'Dead reckoning involves calculating your current position by using a previously known position, and advancing it based upon known speed, elapsed time, and true course.'
+        },
+        {
+          'id': 'ch_203',
+          'chapter': 'Radio Navigation',
+          'completed': false,
+          'duration_mins': 60,
+          'video_id': '_rnZaagadyo',
+          'content': 'VORs (Very High Frequency Omnidirectional Ranges) emit 360 radials. Pilots use VOR receivers to determine their bearing to or from the station, establishing position fixes.'
+        },
+        {
+          'id': 'ch_204',
+          'chapter': 'GPS Navigation',
+          'completed': false,
+          'duration_mins': 45,
+          'video_id': 'c1xLMaTUWCY',
+          'content': 'The Global Positioning System uses a constellation of 24+ satellites. A receiver needs signals from at least 4 satellites to accurately determine 3D position (latitude, longitude, altitude) and resolve timing errors.'
+        },
       ],
     };
     return List<Map<String, dynamic>>.from(
       chaptersMap[id] ?? [
-        {'id': 'ch_def_1', 'chapter': 'Introduction', 'completed': false, 'duration_mins': 30},
-        {'id': 'ch_def_2', 'chapter': 'Core Concepts', 'completed': false, 'duration_mins': 45},
-        {'id': 'ch_def_3', 'chapter': 'Advanced Topics', 'completed': false, 'duration_mins': 50},
+        {
+          'id': 'ch_def_1',
+          'chapter': 'Introduction',
+          'completed': false,
+          'duration_mins': 30,
+          'video_id': 'Gg0TXNXqzCQ',
+          'content': 'Welcome to the introductory module. Review the syllabus requirements and familiarize yourself with the core concepts before proceeding.'
+        },
+        {
+          'id': 'ch_def_2',
+          'chapter': 'Core Concepts',
+          'completed': false,
+          'duration_mins': 45,
+          'video_id': '5ltjicXWezA',
+          'content': 'This chapter covers the fundamental principles necessary for mastery of the subject matter. Ensure you complete the flashcards after this lesson.'
+        },
+        {
+          'id': 'ch_def_3',
+          'chapter': 'Advanced Topics',
+          'completed': false,
+          'duration_mins': 50,
+          'video_id': '4jHl9hW2dDk',
+          'content': 'Advanced scenarios and emergency procedures. This section tests your ability to synthesize knowledge from the entire curriculum.'
+        },
       ],
     );
   }
 
-  Map<String, dynamic> _mockLogbookSummary() => {
-        'total_hours': 42.5,
-        'dual_hours': 36.3,
-        'solo_hours': 6.2,
-        'night_hours': 2.5,
-        'instrument_hours': 0.0,
-        'last_flight': '2026-05-10',
-        'recency_status': 'Current',
-        'recent_entries': [
-          {
-            'id': 'log_001',
-            'date': '2026-05-10',
-            'aircraft': 'C172',
-            'registration': 'VT-AMA',
-            'route': 'VOMM - Training Area - VOMM',
-            'duration': 1.2,
-            'lesson': 'Navigation Exercise',
-            'type': 'dual',
-            'remarks': 'Good situational awareness. Improve altitude holding.',
-          },
-          {
-            'id': 'log_002',
-            'date': '2026-05-07',
-            'aircraft': 'C172',
-            'registration': 'VT-AMA',
-            'route': 'VOMM - VOMM',
-            'duration': 0.8,
-            'lesson': 'Solo Circuit Practice',
-            'type': 'solo',
-            'remarks': 'First supervised solo. Excellent.',
-          },
-          {
-            'id': 'log_003',
-            'date': '2026-05-03',
-            'aircraft': 'C172',
-            'registration': 'VT-AMB',
-            'route': 'VOMM - VOCB - VOMM',
-            'duration': 1.5,
-            'lesson': 'Cross Country Navigation',
-            'type': 'dual',
-            'remarks': 'Track keeping needs improvement.',
-          },
-          {
-            'id': 'log_004',
-            'date': '2026-04-28',
-            'aircraft': 'C172',
-            'registration': 'VT-AMA',
-            'route': 'VOMM - VOMM',
-            'duration': 1.0,
-            'lesson': 'Circuit Training',
-            'type': 'dual',
-            'remarks': 'Landing technique improving.',
-          },
-        ],
-      };
+  List<Map<String, dynamic>> _mockQuizQuestions(String id) {
+    const questions = {
+      'sub_met': [
+        {
+          'id': 'met_q1', 'question': 'What instrument is used to measure atmospheric pressure?',
+          'options': ['Hygrometer', 'Barometer', 'Anemometer', 'Altimeter'],
+          'correct_index': 1, 'explanation': 'A barometer measures atmospheric pressure. A hygrometer measures humidity, an anemometer measures wind speed.',
+        },
+        {
+          'id': 'met_q2', 'question': 'The International Standard Atmosphere (ISA) sea-level temperature is:',
+          'options': ['10°C', '15°C', '20°C', '25°C'],
+          'correct_index': 1, 'explanation': 'ISA standard sea-level conditions: 15°C, 1013.25 hPa, density 1.225 kg/m³.',
+        },
+        {
+          'id': 'met_q3', 'question': 'Cumulonimbus clouds are associated with:',
+          'options': ['Drizzle', 'Fog', 'Thunderstorms', 'Stratus layers'],
+          'correct_index': 2, 'explanation': 'Cumulonimbus (Cb) clouds produce thunderstorms, hail, severe turbulence, and lightning.',
+        },
+        {
+          'id': 'met_q4', 'question': 'In a METAR, "BKN025" means:',
+          'options': ['Broken clouds at 2,500 ft AGL', 'Broken clouds at 25,000 ft', 'Background noise at 25 dB', 'Broken runway at 25'],
+          'correct_index': 0, 'explanation': 'BKN = Broken (5-7 oktas), 025 = 2,500 ft AGL. Cloud heights in METAR are in hundreds of feet AGL.',
+        },
+        {
+          'id': 'met_q5', 'question': 'The temperature lapse rate in ISA is approximately:',
+          'options': ['1°C per 1000 ft', '2°C per 1000 ft', '3°C per 1000 ft', '1.5°C per 1000 ft'],
+          'correct_index': 1, 'explanation': 'ISA lapse rate is 1.98°C (≈2°C) per 1,000 ft up to the tropopause (36,090 ft).',
+        },
+      ],
+      'sub_air_reg': [
+        {
+          'id': 'reg_q1', 'question': 'DGCA stands for:',
+          'options': ['Director General of Commercial Aviation', 'Directorate General of Civil Aviation', 'Department of General Civil Aviation', 'Directorate General of Commercial Airlines'],
+          'correct_index': 1, 'explanation': 'DGCA — Directorate General of Civil Aviation — is India\'s aviation regulatory body under the Ministry of Civil Aviation.',
+        },
+        {
+          'id': 'reg_q2', 'question': 'The minimum age for a Private Pilot License (PPL) in India is:',
+          'options': ['16 years', '17 years', '18 years', '21 years'],
+          'correct_index': 1, 'explanation': 'As per DGCA CAR Section 7, the minimum age for issuance of PPL is 17 years.',
+        },
+        {
+          'id': 'reg_q3', 'question': 'CAR stands for:',
+          'options': ['Civil Aviation Regulations', 'Civil Aviation Requirements', 'Commercial Airline Rules', 'Central Aviation Registry'],
+          'correct_index': 1, 'explanation': 'CAR = Civil Aviation Requirements, published by DGCA as regulatory directives.',
+        },
+        {
+          'id': 'reg_q4', 'question': 'ICAO Annex 2 deals with:',
+          'options': ['Aerodromes', 'Rules of the Air', 'Meteorology', 'Personnel Licensing'],
+          'correct_index': 1, 'explanation': 'ICAO Annex 2 covers Rules of the Air. Annex 1 = Personnel Licensing, Annex 3 = Meteorology, Annex 14 = Aerodromes.',
+        },
+        {
+          'id': 'reg_q5', 'question': 'VFR flight requires a minimum visibility of:',
+          'options': ['1.5 km', '3 km', '5 km', '8 km'],
+          'correct_index': 2, 'explanation': 'For VFR flight below FL100, ICAO requires minimum 5 km visibility (may vary by airspace class).',
+        },
+      ],
+      'sub_nav': [
+        {
+          'id': 'nav_q1', 'question': '1 nautical mile equals:',
+          'options': ['1.609 km', '1.852 km', '2.000 km', '1.500 km'],
+          'correct_index': 1, 'explanation': '1 nautical mile = 1.852 km = 1 minute of latitude along any meridian.',
+        },
+        {
+          'id': 'nav_q2', 'question': 'The magnetic variation is the angle between:',
+          'options': ['Track and heading', 'True North and Magnetic North', 'Heading and wind', 'Drift and track'],
+          'correct_index': 1, 'explanation': 'Magnetic variation (declination) is the angle between True North and Magnetic North at a given location.',
+        },
+        {
+          'id': 'nav_q3', 'question': 'An isogonal line connects points of equal:',
+          'options': ['Temperature', 'Pressure', 'Magnetic variation', 'Elevation'],
+          'correct_index': 2, 'explanation': 'Isogonal = equal magnetic variation. Isotherm = temperature. Isobar = pressure. Contour = elevation.',
+        },
+        {
+          'id': 'nav_q4', 'question': 'Dead reckoning navigation uses:',
+          'options': ['GPS satellites', 'Known position + heading + speed + time', 'VOR/DME signals', 'Radar vectors'],
+          'correct_index': 1, 'explanation': 'Dead reckoning (DR) uses the last known position, heading, airspeed, wind, and elapsed time to estimate current position.',
+        },
+        {
+          'id': 'nav_q5', 'question': 'A VOR provides:',
+          'options': ['Distance information', 'Bearing information from the station', 'Altitude information', 'Speed information'],
+          'correct_index': 1, 'explanation': 'VOR (VHF Omnidirectional Range) provides magnetic bearing (radial) from the station. DME provides distance.',
+        },
+      ],
+    };
+    return List<Map<String, dynamic>>.from(questions[id] ?? questions['sub_met']!);
+  }
 
   List<Map<String, dynamic>> _mockNotifications() => [
         {

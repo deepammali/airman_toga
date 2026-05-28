@@ -164,7 +164,7 @@ class ProfileScreen extends ConsumerWidget {
               color: isDark ? AppTheme.gold : AppTheme.accentOrange,
             ),
             value: isDark,
-            activeColor: AppTheme.gold,
+            activeThumbColor: AppTheme.gold,
             onChanged: (_) => ref.read(themeModeProvider.notifier).toggle(),
           ),
         ],

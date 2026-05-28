@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../data/study_service.dart';
 import '../models/study_subject.dart';
 
@@ -6,6 +7,7 @@ final studyServiceProvider = Provider<StudyService>((ref) => StudyService());
 
 // All subjects
 final studySubjectsProvider = FutureProvider.autoDispose<List<StudySubject>>((ref) async {
+  ref.keepAlive();
   final service = ref.watch(studyServiceProvider);
   final resp = await service.getSubjects();
   if (resp.hasData) return resp.data!;
@@ -63,4 +65,27 @@ class ChapterCompletionNotifier extends StateNotifier<Map<String, bool>> {
   }
 
   bool isCompleted(String chapterId) => state[chapterId] ?? false;
+}
+
+final quizScoreProvider =
+    StateNotifierProvider.family<QuizScoreNotifier, int?, String>(
+  (ref, subjectId) => QuizScoreNotifier(subjectId),
+);
+
+class QuizScoreNotifier extends StateNotifier<int?> {
+  final String subjectId;
+  QuizScoreNotifier(this.subjectId) : super(null) {
+    _init();
+  }
+
+  Future<void> _init() async {
+    final prefs = await SharedPreferences.getInstance();
+    state = prefs.getInt('quiz_score_$subjectId');
+  }
+
+  Future<void> updateScore(int score) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('quiz_score_$subjectId', score);
+    state = score;
+  }
 }

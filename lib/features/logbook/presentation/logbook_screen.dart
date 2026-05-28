@@ -41,6 +41,212 @@ class LogbookScreen extends ConsumerWidget {
           child: _LogbookContent(summary: summary),
         ),
       ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _showAddFlightSheet(context, ref, appColors),
+        backgroundColor: primary,
+        child: const Icon(Icons.add, color: Colors.white),
+      ),
+    );
+  }
+
+  void _showAddFlightSheet(BuildContext context, WidgetRef ref, AppColors appColors) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (bottomSheetContext) => _AddFlightSheet(
+        appColors: appColors,
+        onAdd: (data) async {
+          final service = ref.read(logbookServiceProvider);
+          final resp = await service.addEntry(data);
+          if (resp.hasData && resp.data == true) {
+            ref.invalidate(logbookProvider);
+          }
+        },
+      ),
+    );
+  }
+}
+
+class _AddFlightSheet extends StatefulWidget {
+  final AppColors appColors;
+  final Function(Map<String, dynamic>) onAdd;
+
+  const _AddFlightSheet({required this.appColors, required this.onAdd});
+
+  @override
+  State<_AddFlightSheet> createState() => _AddFlightSheetState();
+}
+
+class _AddFlightSheetState extends State<_AddFlightSheet> {
+  final _aircraftController = TextEditingController(text: 'Cessna 172');
+  final _regController = TextEditingController(text: 'VT-AMA');
+  final _routeController = TextEditingController(text: 'VOMM - Training Area - VOMM');
+  final _durationController = TextEditingController();
+  final _lessonController = TextEditingController();
+  String _type = 'dual';
+
+  bool _isLoading = false;
+
+  void _submit() async {
+    if (_durationController.text.isEmpty || _lessonController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please fill all required fields')));
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    final data = {
+      'date': DateTime.now().toIso8601String().split('T').first,
+      'aircraft': _aircraftController.text,
+      'registration': _regController.text,
+      'route': _routeController.text,
+      'duration': double.tryParse(_durationController.text) ?? 1.0,
+      'lesson': _lessonController.text,
+      'type': _type,
+    };
+
+    await widget.onAdd(data);
+
+    if (mounted) {
+      setState(() => _isLoading = false);
+      Navigator.pop(context);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+        left: 20,
+        right: 20,
+        top: 20,
+      ),
+      decoration: BoxDecoration(
+        color: widget.appColors.background,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Add Flight Entry', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: widget.appColors.textPrimary)),
+              IconButton(icon: Icon(Icons.close, color: widget.appColors.textSecondary), onPressed: () => Navigator.pop(context)),
+            ],
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _lessonController,
+            decoration: InputDecoration(
+              labelText: 'Lesson / Flight Purpose*',
+              labelStyle: TextStyle(color: widget.appColors.textMuted),
+              enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: widget.appColors.border), borderRadius: BorderRadius.circular(12)),
+              focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: Theme.of(context).colorScheme.primary), borderRadius: BorderRadius.circular(12)),
+            ),
+            style: TextStyle(color: widget.appColors.textPrimary),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _durationController,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(
+                    labelText: 'Duration (hours)*',
+                    labelStyle: TextStyle(color: widget.appColors.textMuted),
+                    enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: widget.appColors.border), borderRadius: BorderRadius.circular(12)),
+                    focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: Theme.of(context).colorScheme.primary), borderRadius: BorderRadius.circular(12)),
+                  ),
+                  style: TextStyle(color: widget.appColors.textPrimary),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Container(
+                  height: 56,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: widget.appColors.border),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      value: _type,
+                      dropdownColor: widget.appColors.surfaceAlt,
+                      isExpanded: true,
+                      style: TextStyle(color: widget.appColors.textPrimary, fontSize: 16),
+                      items: const [
+                        DropdownMenuItem(value: 'dual', child: Text('Dual')),
+                        DropdownMenuItem(value: 'solo', child: Text('Solo')),
+                      ],
+                      onChanged: (val) => setState(() => _type = val!),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _aircraftController,
+                  decoration: InputDecoration(
+                    labelText: 'Aircraft',
+                    labelStyle: TextStyle(color: widget.appColors.textMuted),
+                    enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: widget.appColors.border), borderRadius: BorderRadius.circular(12)),
+                    focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: Theme.of(context).colorScheme.primary), borderRadius: BorderRadius.circular(12)),
+                  ),
+                  style: TextStyle(color: widget.appColors.textPrimary),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: TextField(
+                  controller: _regController,
+                  decoration: InputDecoration(
+                    labelText: 'Registration',
+                    labelStyle: TextStyle(color: widget.appColors.textMuted),
+                    enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: widget.appColors.border), borderRadius: BorderRadius.circular(12)),
+                    focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: Theme.of(context).colorScheme.primary), borderRadius: BorderRadius.circular(12)),
+                  ),
+                  style: TextStyle(color: widget.appColors.textPrimary),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _routeController,
+            decoration: InputDecoration(
+              labelText: 'Route',
+              labelStyle: TextStyle(color: widget.appColors.textMuted),
+              enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: widget.appColors.border), borderRadius: BorderRadius.circular(12)),
+              focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: Theme.of(context).colorScheme.primary), borderRadius: BorderRadius.circular(12)),
+            ),
+            style: TextStyle(color: widget.appColors.textPrimary),
+          ),
+          const SizedBox(height: 20),
+          SizedBox(
+            height: 50,
+            child: ElevatedButton(
+              onPressed: _isLoading ? null : _submit,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.primary,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              child: _isLoading ? const CircularProgressIndicator(color: Colors.white) : const Text('Save Entry', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
