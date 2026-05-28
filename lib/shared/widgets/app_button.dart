@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 
 enum AppButtonVariant { primary, secondary, outline, danger, ghost }
@@ -26,6 +27,7 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDisabled = onPressed == null || isLoading;
+    final fgColor = _getFgColor(context);
 
     Widget child = Row(
       mainAxisSize: MainAxisSize.min,
@@ -37,12 +39,12 @@ class AppButton extends StatelessWidget {
             height: 16,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              valueColor: AlwaysStoppedAnimation<Color>(_getFgColor()),
+              valueColor: AlwaysStoppedAnimation<Color>(fgColor),
             ),
           ),
           const SizedBox(width: 8),
         ] else if (icon != null) ...[
-          Icon(icon, size: 18, color: _getFgColor()),
+          Icon(icon, size: 18, color: fgColor),
           const SizedBox(width: 8),
         ],
         Text(
@@ -50,7 +52,7 @@ class AppButton extends StatelessWidget {
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: _getFgColor(),
+            color: fgColor,
             letterSpacing: 0.3,
           ),
         ),
@@ -64,20 +66,23 @@ class AppButton extends StatelessWidget {
     return AnimatedOpacity(
       opacity: isDisabled ? 0.55 : 1.0,
       duration: const Duration(milliseconds: 200),
-      child: _buildButton(child, isDisabled),
+      child: _buildButton(context, child, isDisabled),
     );
   }
 
-  Widget _buildButton(Widget child, bool isDisabled) {
+  Widget _buildButton(BuildContext context, Widget child, bool isDisabled) {
     final h = height ?? 48.0;
+    final primary = Theme.of(context).colorScheme.primary;
+    final appColors = AppColors.of(context);
+
     switch (variant) {
       case AppButtonVariant.primary:
         return ElevatedButton(
           onPressed: isDisabled ? null : onPressed,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppTheme.gold,
-            foregroundColor: AppTheme.navyDark,
-            disabledBackgroundColor: AppTheme.gold.withOpacity(0.4),
+            backgroundColor: primary,
+            foregroundColor: Theme.of(context).colorScheme.onPrimary,
+            disabledBackgroundColor: primary.withValues(alpha: 0.4),
             minimumSize: Size(fullWidth ? double.infinity : 0, h),
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -102,8 +107,8 @@ class AppButton extends StatelessWidget {
         return OutlinedButton(
           onPressed: isDisabled ? null : onPressed,
           style: OutlinedButton.styleFrom(
-            foregroundColor: AppTheme.gold,
-            side: const BorderSide(color: AppTheme.gold, width: 1.5),
+            foregroundColor: primary,
+            side: BorderSide(color: primary, width: 1.5),
             minimumSize: Size(fullWidth ? double.infinity : 0, h),
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -127,7 +132,7 @@ class AppButton extends StatelessWidget {
         return TextButton(
           onPressed: isDisabled ? null : onPressed,
           style: TextButton.styleFrom(
-            foregroundColor: AppTheme.textSecondary,
+            foregroundColor: appColors.textSecondary,
             minimumSize: Size(fullWidth ? double.infinity : 0, h),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -137,17 +142,17 @@ class AppButton extends StatelessWidget {
     }
   }
 
-  Color _getFgColor() {
+  Color _getFgColor(BuildContext context) {
     switch (variant) {
       case AppButtonVariant.primary:
-        return AppTheme.navyDark;
+        return Theme.of(context).colorScheme.onPrimary;
       case AppButtonVariant.secondary:
       case AppButtonVariant.danger:
         return Colors.white;
       case AppButtonVariant.outline:
-        return AppTheme.gold;
+        return Theme.of(context).colorScheme.primary;
       case AppButtonVariant.ghost:
-        return AppTheme.textSecondary;
+        return AppColors.of(context).textSecondary;
     }
   }
 }

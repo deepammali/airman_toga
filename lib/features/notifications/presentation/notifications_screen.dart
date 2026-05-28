@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/error_state.dart';
@@ -16,9 +17,11 @@ class NotificationsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final filtered = ref.watch(filteredNotificationsProvider);
     final filterMode = ref.watch(notifFilterProvider);
+    final appColors = AppColors.of(context);
+    final primary = Theme.of(context).colorScheme.primary;
 
     return Scaffold(
-      backgroundColor: AppTheme.navyDark,
+      backgroundColor: appColors.background,
       appBar: AppBar(
         title: const Text('Notifications'),
         leading: IconButton(
@@ -28,9 +31,9 @@ class NotificationsScreen extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => ref.read(notificationsProvider.notifier).markAllRead(),
-            child: const Text(
+            child: Text(
               'Mark all read',
-              style: TextStyle(fontSize: 12, color: AppTheme.gold),
+              style: TextStyle(fontSize: 12, color: primary),
             ),
           ),
         ],
@@ -59,8 +62,8 @@ class NotificationsScreen extends ConsumerWidget {
                   );
                 }
                 return RefreshIndicator(
-                  color: AppTheme.gold,
-                  backgroundColor: AppTheme.navyCard,
+                  color: primary,
+                  backgroundColor: appColors.surface,
                   onRefresh: () async => ref.read(notificationsProvider.notifier).load(),
                   child: ListView.separated(
                     padding: const EdgeInsets.all(20),
@@ -88,9 +91,11 @@ class _FilterBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final appColors = AppColors.of(context);
+
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-      color: AppTheme.navyDark,
+      color: appColors.background,
       child: Row(
         children: [
           _Tab(
@@ -119,16 +124,19 @@ class _Tab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final appColors = AppColors.of(context);
+    final primary = Theme.of(context).colorScheme.primary;
+
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? AppTheme.gold.withOpacity(0.15) : Colors.transparent,
+          color: isSelected ? primary.withValues(alpha: 0.15) : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? AppTheme.gold : AppTheme.navyBorder,
+            color: isSelected ? primary : appColors.border,
             width: isSelected ? 1.5 : 1,
           ),
         ),
@@ -137,7 +145,7 @@ class _Tab extends StatelessWidget {
           style: TextStyle(
             fontSize: 13,
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-            color: isSelected ? AppTheme.gold : AppTheme.textSecondary,
+            color: isSelected ? primary : appColors.textSecondary,
           ),
         ),
       ),
@@ -181,7 +189,7 @@ class _NotificationCard extends ConsumerWidget {
       case NotificationType.syncStatus:
         return AppTheme.accentBlue;
       case NotificationType.general:
-        return AppTheme.textMuted;
+        return const Color(0xFF9CA3AF);
     }
   }
 
@@ -189,6 +197,7 @@ class _NotificationCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final color = _typeColor(notification.type);
     final isUnread = !notification.isRead;
+    final appColors = AppColors.of(context);
 
     return GestureDetector(
       onTap: () {
@@ -200,10 +209,10 @@ class _NotificationCard extends ConsumerWidget {
         duration: const Duration(milliseconds: 300),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: isUnread ? AppTheme.navyCard : AppTheme.navyMid,
+          color: isUnread ? appColors.surface : appColors.surfaceAlt,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: isUnread ? color.withOpacity(0.3) : AppTheme.navyBorder,
+            color: isUnread ? color.withValues(alpha: 0.3) : appColors.border,
           ),
         ),
         child: Row(
@@ -213,7 +222,7 @@ class _NotificationCard extends ConsumerWidget {
               width: 38,
               height: 38,
               decoration: BoxDecoration(
-                color: color.withOpacity(0.12),
+                color: color.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
               ),
               child: Icon(_typeIcon(notification.type), size: 18, color: color),
@@ -231,7 +240,7 @@ class _NotificationCard extends ConsumerWidget {
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: isUnread ? FontWeight.w700 : FontWeight.w500,
-                            color: AppTheme.textPrimary,
+                            color: appColors.textPrimary,
                           ),
                         ),
                       ),
@@ -248,13 +257,13 @@ class _NotificationCard extends ConsumerWidget {
                     notification.message,
                     style: TextStyle(
                       fontSize: 12,
-                      color: isUnread ? AppTheme.textSecondary : AppTheme.textMuted,
+                      color: isUnread ? appColors.textSecondary : appColors.textMuted,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     _formatTime(notification.time),
-                    style: const TextStyle(fontSize: 11, color: AppTheme.textMuted),
+                    style: TextStyle(fontSize: 11, color: appColors.textMuted),
                   ),
                 ],
               ),

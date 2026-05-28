@@ -30,7 +30,9 @@ class NotificationsNotifier extends StateNotifier<AsyncValue<List<NotificationIt
 
   Future<void> markAsRead(String id) async {
     final current = state.valueOrNull ?? [];
-    final notif = current.firstWhere((n) => n.id == id, orElse: () => current.first);
+    final index = current.indexWhere((n) => n.id == id);
+    if (index == -1) return; // ID not found — do nothing
+    final notif = current[index];
     final resp = await _service.markAsRead(notif);
     if (resp.hasData) {
       // Notifications marked as read stay read after navigation
@@ -41,9 +43,9 @@ class NotificationsNotifier extends StateNotifier<AsyncValue<List<NotificationIt
 
   Future<void> markAllRead() async {
     final current = state.valueOrNull ?? [];
-    for (final n in current.where((n) => !n.isRead)) {
-      await _service.markAsRead(n);
-    }
+    final unread = current.where((n) => !n.isRead).toList();
+    // Mark all unread in parallel instead of sequentially
+    await Future.wait(unread.map((n) => _service.markAsRead(n)));
     final updated = current.map((n) => n.copyWith(isRead: true)).toList();
     state = AsyncValue.data(updated);
   }

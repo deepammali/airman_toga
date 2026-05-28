@@ -17,6 +17,7 @@ class AppConstants {
   static const String keyIsLoggedIn = 'is_logged_in';
   static const String keyCadetId = 'cadet_id';
   static const String keyMockToken = 'mock_jwt_token';
+  static const String keyThemeMode = 'theme_dark_mode';
 
   // Mock JWT
   static const String mockJwt =
@@ -30,6 +31,8 @@ class AppConstants {
   static const String routeNotes = '/notes';
   static const String routeLogbook = '/logbook';
   static const String routeNotifications = '/notifications';
+  static const String routeProfile = '/profile';
+  static const String routeLearn = '/learn';
 
   // Pagination
   static const int pageSize = 20;

@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/error_state.dart';
 import '../../../shared/widgets/loading_state.dart';
@@ -19,9 +20,10 @@ class SubjectDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final subjectAsync = ref.watch(subjectDetailProvider(subjectId));
     final chapterCompletion = ref.watch(chapterCompletionProvider(subjectId));
+    final appColors = AppColors.of(context);
 
     return Scaffold(
-      backgroundColor: AppTheme.navyDark,
+      backgroundColor: appColors.background,
       body: subjectAsync.when(
         loading: () => const LoadingState(message: 'Loading subject...'),
         error: (e, _) => Scaffold(
@@ -61,17 +63,18 @@ class _SubjectDetailContent extends ConsumerWidget {
   });
 
   Color _parseColor(String? hex) {
-    if (hex == null) return AppTheme.gold;
+    if (hex == null) return AppTheme.accentBlue;
     try {
       return Color(int.parse(hex.replaceFirst('#', '0xFF')));
     } catch (_) {
-      return AppTheme.gold;
+      return AppTheme.accentBlue;
     }
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final color = _parseColor(subject.colorHex);
+    final appColors = AppColors.of(context);
 
     return CustomScrollView(
       slivers: [
@@ -79,7 +82,7 @@ class _SubjectDetailContent extends ConsumerWidget {
         SliverAppBar(
           expandedHeight: 200,
           pinned: true,
-          backgroundColor: AppTheme.navyDark,
+          backgroundColor: appColors.background,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new_rounded),
             onPressed: () => context.pop(),
@@ -88,7 +91,7 @@ class _SubjectDetailContent extends ConsumerWidget {
             background: Container(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [color.withOpacity(0.15), AppTheme.navyDark],
+                  colors: [color.withValues(alpha: 0.15), appColors.background],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                 ),
@@ -103,10 +106,10 @@ class _SubjectDetailContent extends ConsumerWidget {
                     const SizedBox(height: 8),
                     Text(
                       subject.subject,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w800,
-                        color: AppTheme.textPrimary,
+                        color: appColors.textPrimary,
                       ),
                     ),
                     if (subject.description != null) ...[
@@ -115,7 +118,7 @@ class _SubjectDetailContent extends ConsumerWidget {
                         subject.description!,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                        style: TextStyle(fontSize: 12, color: appColors.textMuted),
                       ),
                     ],
                   ],
@@ -132,7 +135,7 @@ class _SubjectDetailContent extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Stats Row
-                _buildStatsRow(color),
+                _buildStatsRow(context, color),
                 const SizedBox(height: 20),
 
                 // Action Buttons
@@ -144,7 +147,7 @@ class _SubjectDetailContent extends ConsumerWidget {
                 const SizedBox(height: 24),
 
                 // Chapters
-                _buildChaptersSection(ref),
+                _buildChaptersSection(context, ref),
                 const SizedBox(height: 80),
               ],
             ),
@@ -154,11 +157,14 @@ class _SubjectDetailContent extends ConsumerWidget {
     );
   }
 
-  Widget _buildStatsRow(Color color) {
+  Widget _buildStatsRow(BuildContext context, Color color) {
+    final appColors = AppColors.of(context);
+
     return Row(
       children: [
         Expanded(
           child: _statCard(
+            context,
             '${subject.progress}%',
             'Progress',
             CircularPercentIndicator(
@@ -166,12 +172,12 @@ class _SubjectDetailContent extends ConsumerWidget {
               lineWidth: 4,
               percent: subject.progress / 100,
               progressColor: color,
-              backgroundColor: AppTheme.navyBorder,
+              backgroundColor: appColors.border,
               animation: true,
               circularStrokeCap: CircularStrokeCap.round,
               center: Text(
                 '${subject.progress}%',
-                style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
+                style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: appColors.textPrimary),
               ),
             ),
           ),
@@ -179,6 +185,7 @@ class _SubjectDetailContent extends ConsumerWidget {
         const SizedBox(width: 10),
         Expanded(
           child: _statCard(
+            context,
             '${subject.lessonsCompleted}/${subject.totalLessons}',
             'Lessons',
             const Icon(Icons.check_circle_outline_rounded, color: AppTheme.accentGreen, size: 32),
@@ -187,6 +194,7 @@ class _SubjectDetailContent extends ConsumerWidget {
         const SizedBox(width: 10),
         Expanded(
           child: _statCard(
+            context,
             '${subject.quizScore}',
             'Quiz Score',
             const Icon(Icons.emoji_events_outlined, color: AppTheme.gold, size: 32),
@@ -196,13 +204,15 @@ class _SubjectDetailContent extends ConsumerWidget {
     ).animate().fadeIn(duration: 400.ms);
   }
 
-  Widget _statCard(String value, String label, Widget icon) {
+  Widget _statCard(BuildContext context, String value, String label, Widget icon) {
+    final appColors = AppColors.of(context);
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppTheme.navyCard,
+        color: appColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppTheme.navyBorder),
+        border: Border.all(color: appColors.border),
       ),
       child: Column(
         children: [
@@ -210,21 +220,23 @@ class _SubjectDetailContent extends ConsumerWidget {
           const SizedBox(height: 8),
           Text(
             value,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: appColors.textPrimary),
           ),
-          Text(label, style: const TextStyle(fontSize: 10, color: AppTheme.textMuted)),
+          Text(label, style: TextStyle(fontSize: 10, color: appColors.textMuted)),
         ],
       ),
     );
   }
 
   Widget _buildActionButtons(BuildContext context) {
+    final appColors = AppColors.of(context);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Practice & Review',
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.textSecondary),
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: appColors.textSecondary),
         ),
         const SizedBox(height: 12),
         Row(
@@ -268,11 +280,14 @@ class _SubjectDetailContent extends ConsumerWidget {
   }
 
   Widget _buildAICard(BuildContext context) {
+    final appColors = AppColors.of(context);
+    final primary = Theme.of(context).colorScheme.primary;
+
     return GestureDetector(
       onTap: () => showDialog(
         context: context,
         builder: (_) => AlertDialog(
-          backgroundColor: AppTheme.navyCard,
+          backgroundColor: appColors.surface,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: Row(
             children: [
@@ -280,23 +295,23 @@ class _SubjectDetailContent extends ConsumerWidget {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: AppTheme.gold.withOpacity(0.15),
+                  color: primary.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.auto_awesome, color: AppTheme.gold, size: 18),
+                child: Icon(Icons.auto_awesome, color: primary, size: 18),
               ),
               const SizedBox(width: 10),
-              const Text('AIRMAN AI', style: TextStyle(color: AppTheme.textPrimary, fontSize: 16)),
+              Text('AIRMAN AI', style: TextStyle(color: appColors.textPrimary, fontSize: 16)),
             ],
           ),
-          content: const Text(
+          content: Text(
             'AIRMAN AI will help you clarify aviation concepts here. This feature is coming soon in the next release.',
-            style: TextStyle(color: AppTheme.textSecondary, fontSize: 14),
+            style: TextStyle(color: appColors.textSecondary, fontSize: 14),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Got it', style: TextStyle(color: AppTheme.gold)),
+              child: Text('Got it', style: TextStyle(color: primary)),
             ),
           ],
         ),
@@ -305,12 +320,12 @@ class _SubjectDetailContent extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [AppTheme.gold.withOpacity(0.08), AppTheme.navyCard],
+            colors: [primary.withValues(alpha: 0.08), appColors.surface],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppTheme.gold.withOpacity(0.25)),
+          border: Border.all(color: primary.withValues(alpha: 0.25)),
         ),
         child: Row(
           children: [
@@ -318,52 +333,54 @@ class _SubjectDetailContent extends ConsumerWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: AppTheme.gold.withOpacity(0.15),
+                color: primary.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.auto_awesome, color: AppTheme.gold, size: 20),
+              child: Icon(Icons.auto_awesome, color: primary, size: 20),
             ),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'Ask AIRMAN AI',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: appColors.textPrimary),
                   ),
                   Text(
                     'Clarify aviation concepts with AI assistance',
-                    style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
+                    style: TextStyle(fontSize: 11, color: appColors.textMuted),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: AppTheme.textMuted),
+            Icon(Icons.chevron_right_rounded, color: appColors.textMuted),
           ],
         ),
       ),
     ).animate().fadeIn(delay: 200.ms, duration: 400.ms);
   }
 
-  Widget _buildChaptersSection(WidgetRef ref) {
+  Widget _buildChaptersSection(BuildContext context, WidgetRef ref) {
     if (subject.chapters.isEmpty) {
       return const SizedBox.shrink();
     }
+
+    final appColors = AppColors.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            const Text(
+            Text(
               'Chapters',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: appColors.textPrimary),
             ),
             const Spacer(),
             Text(
               '${subject.chapters.where((c) => chapterCompletion[c.id] ?? c.completed).length}/${subject.chapters.length} done',
-              style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+              style: TextStyle(fontSize: 12, color: appColors.textMuted),
             ),
           ],
         ),
@@ -404,9 +421,9 @@ class _ActionButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.1),
+          color: color.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: color.withOpacity(0.3)),
+          border: Border.all(color: color.withValues(alpha: 0.3)),
         ),
         child: Column(
           children: [
@@ -439,16 +456,18 @@ class _ChapterTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final appColors = AppColors.of(context);
+
     return GestureDetector(
       onTap: onToggle,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: isCompleted ? AppTheme.accentGreen.withOpacity(0.06) : AppTheme.navyCard,
+          color: isCompleted ? AppTheme.accentGreen.withValues(alpha: 0.06) : appColors.surface,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isCompleted ? AppTheme.accentGreen.withOpacity(0.3) : AppTheme.navyBorder,
+            color: isCompleted ? AppTheme.accentGreen.withValues(alpha: 0.3) : appColors.border,
           ),
         ),
         child: Row(
@@ -458,7 +477,7 @@ class _ChapterTile extends StatelessWidget {
               width: 22,
               height: 22,
               decoration: BoxDecoration(
-                color: isCompleted ? AppTheme.accentGreen : AppTheme.navyBorder,
+                color: isCompleted ? AppTheme.accentGreen : appColors.border,
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -474,16 +493,16 @@ class _ChapterTile extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                  color: isCompleted ? AppTheme.textSecondary : AppTheme.textPrimary,
+                  color: isCompleted ? appColors.textSecondary : appColors.textPrimary,
                   decoration: isCompleted ? TextDecoration.lineThrough : null,
-                  decorationColor: AppTheme.textMuted,
+                  decorationColor: appColors.textMuted,
                 ),
               ),
             ),
             if (chapter.durationMins != null)
               Text(
                 '${chapter.durationMins} min',
-                style: const TextStyle(fontSize: 11, color: AppTheme.textMuted),
+                style: TextStyle(fontSize: 11, color: appColors.textMuted),
               ),
           ],
         ),

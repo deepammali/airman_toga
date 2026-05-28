@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/empty_state.dart';
@@ -82,9 +83,10 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
   Widget build(BuildContext context) {
     final notesAsync = ref.watch(notesProvider);
     final selectedSubject = ref.watch(selectedSubjectForNoteProvider);
+    final appColors = AppColors.of(context);
 
     return Scaffold(
-      backgroundColor: AppTheme.navyDark,
+      backgroundColor: appColors.background,
       appBar: AppBar(
         title: const Text('Study Notes'),
         leading: IconButton(
@@ -96,21 +98,21 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
         padding: const EdgeInsets.all(20),
         children: [
           // Compose Section
-          _buildComposeSection(selectedSubject).animate().fadeIn(duration: 400.ms),
+          _buildComposeSection(appColors, selectedSubject).animate().fadeIn(duration: 400.ms),
           const SizedBox(height: 28),
 
           // Notes List
           Row(
             children: [
-              const Text(
+              Text(
                 'Saved Notes',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: appColors.textPrimary),
               ),
               const Spacer(),
               notesAsync.when(
                 data: (notes) => Text(
                   '${notes.length} note${notes.length == 1 ? '' : 's'}',
-                  style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                  style: TextStyle(fontSize: 12, color: appColors.textMuted),
                 ),
                 loading: () => const SizedBox.shrink(),
                 error: (_, __) => const SizedBox.shrink(),
@@ -148,24 +150,29 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
     );
   }
 
-  Widget _buildComposeSection(String selectedSubject) {
+  Widget _buildComposeSection(AppColors appColors, String selectedSubject) {
+    final primary = Theme.of(context).colorScheme.primary;
+
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppTheme.navyCard,
+        color: appColors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppTheme.navyBorder),
+        border: Border.all(color: appColors.border),
+        boxShadow: [
+          BoxShadow(color: appColors.shadow, blurRadius: 8, offset: const Offset(0, 2)),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.edit_note_rounded, size: 18, color: AppTheme.gold),
+              Icon(Icons.edit_note_rounded, size: 18, color: primary),
               const SizedBox(width: 8),
-              const Text(
+              Text(
                 'New Study Note',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: appColors.textPrimary),
               ),
             ],
           ),
@@ -174,15 +181,15 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
           // Subject Selector
           DropdownButtonFormField<String>(
             value: selectedSubject,
-            dropdownColor: AppTheme.navyMid,
-            decoration: const InputDecoration(
+            dropdownColor: appColors.surfaceAlt,
+            decoration: InputDecoration(
               labelText: 'Subject',
-              prefixIcon: Icon(Icons.subject_rounded, size: 18, color: AppTheme.textMuted),
+              prefixIcon: Icon(Icons.subject_rounded, size: 18, color: appColors.textMuted),
             ),
             items: _subjects
                 .map((s) => DropdownMenuItem(
                       value: s,
-                      child: Text(s, style: const TextStyle(color: AppTheme.textPrimary, fontSize: 14)),
+                      child: Text(s, style: TextStyle(color: appColors.textPrimary, fontSize: 14)),
                     ))
                 .toList(),
             onChanged: (v) {
@@ -194,11 +201,11 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
           // Title
           TextField(
             controller: _titleController,
-            style: const TextStyle(color: AppTheme.textPrimary, fontSize: 14),
-            decoration: const InputDecoration(
+            style: TextStyle(color: appColors.textPrimary, fontSize: 14),
+            decoration: InputDecoration(
               labelText: 'Note Title',
               hintText: 'e.g. Cumulonimbus clouds',
-              prefixIcon: Icon(Icons.title_rounded, size: 18, color: AppTheme.textMuted),
+              prefixIcon: Icon(Icons.title_rounded, size: 18, color: appColors.textMuted),
             ),
           ),
           const SizedBox(height: 12),
@@ -206,7 +213,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
           // Content
           TextField(
             controller: _contentController,
-            style: const TextStyle(color: AppTheme.textPrimary, fontSize: 14),
+            style: TextStyle(color: appColors.textPrimary, fontSize: 14),
             maxLines: 5,
             keyboardType: TextInputType.multiline,
             decoration: const InputDecoration(
@@ -260,7 +267,7 @@ class _NoteCardState extends ConsumerState<_NoteCard> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Sync failed — note saved locally. Tap retry.'),
+            content: const Text('Sync failed — note saved locally. Tap retry.'),
             backgroundColor: AppTheme.accentRed,
             action: SnackBarAction(
               label: 'Retry',
@@ -277,13 +284,14 @@ class _NoteCardState extends ConsumerState<_NoteCard> {
   Widget build(BuildContext context) {
     final note = widget.note;
     final syncStatus = _isSyncing ? SyncStatus.syncing : note.syncStatus;
+    final appColors = AppColors.of(context);
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppTheme.navyCard,
+        color: appColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppTheme.navyBorder),
+        border: Border.all(color: appColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -296,12 +304,12 @@ class _NoteCardState extends ConsumerState<_NoteCard> {
                   children: [
                     Text(
                       note.title,
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: appColors.textPrimary),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       note.subject,
-                      style: const TextStyle(fontSize: 11, color: AppTheme.textMuted),
+                      style: TextStyle(fontSize: 11, color: appColors.textMuted),
                     ),
                   ],
                 ),
@@ -314,16 +322,16 @@ class _NoteCardState extends ConsumerState<_NoteCard> {
             note.content,
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+            style: TextStyle(fontSize: 13, color: appColors.textSecondary),
           ),
           const SizedBox(height: 12),
           Row(
             children: [
-              const Icon(Icons.access_time_outlined, size: 12, color: AppTheme.textMuted),
+              Icon(Icons.access_time_outlined, size: 12, color: appColors.textMuted),
               const SizedBox(width: 4),
               Text(
                 _formatTime(note.createdAt),
-                style: const TextStyle(fontSize: 11, color: AppTheme.textMuted),
+                style: TextStyle(fontSize: 11, color: appColors.textMuted),
               ),
               const Spacer(),
               if (syncStatus == SyncStatus.synced && note.syncedAt != null) ...[
@@ -343,7 +351,7 @@ class _NoteCardState extends ConsumerState<_NoteCard> {
                   height: 32,
                 ),
               ] else ...[
-                const SizedBox(
+                SizedBox(
                   width: 16,
                   height: 16,
                   child: CircularProgressIndicator(
@@ -358,16 +366,16 @@ class _NoteCardState extends ConsumerState<_NoteCard> {
                   final confirm = await showDialog<bool>(
                     context: context,
                     builder: (_) => AlertDialog(
-                      backgroundColor: AppTheme.navyCard,
-                      title: const Text('Delete Note?', style: TextStyle(color: AppTheme.textPrimary)),
-                      content: const Text(
+                      backgroundColor: appColors.surface,
+                      title: Text('Delete Note?', style: TextStyle(color: appColors.textPrimary)),
+                      content: Text(
                         'This will permanently delete the note.',
-                        style: TextStyle(color: AppTheme.textSecondary),
+                        style: TextStyle(color: appColors.textSecondary),
                       ),
                       actions: [
                         TextButton(
                           onPressed: () => Navigator.pop(context, false),
-                          child: const Text('Cancel', style: TextStyle(color: AppTheme.textMuted)),
+                          child: Text('Cancel', style: TextStyle(color: appColors.textMuted)),
                         ),
                         TextButton(
                           onPressed: () => Navigator.pop(context, true),
@@ -380,7 +388,7 @@ class _NoteCardState extends ConsumerState<_NoteCard> {
                     await ref.read(notesProvider.notifier).deleteNote(note.id);
                   }
                 },
-                child: const Icon(Icons.delete_outline_rounded, size: 18, color: AppTheme.textMuted),
+                child: Icon(Icons.delete_outline_rounded, size: 18, color: appColors.textMuted),
               ),
             ],
           ),

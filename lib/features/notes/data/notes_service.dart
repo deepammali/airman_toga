@@ -46,7 +46,7 @@ class NotesService {
       await HiveService.notesBox.put(note.id, note.toJson());
       return ApiResponse.ok(note);
     } catch (e) {
-      throw StorageException.writeFailed();
+      return ApiResponse.err('Failed to save note locally.');
     }
   }
 
@@ -80,7 +80,7 @@ class NotesService {
     if (shouldFail) {
       // Failed sync — keep local note, set failed status
       await updateNoteSync(noteId, SyncStatus.failed);
-      throw SyncException.failed();
+      return ApiResponse.err('Sync failed. Data saved locally.');
     }
 
     // Success — update local to synced

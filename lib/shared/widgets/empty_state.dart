@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import '../../core/theme/app_theme.dart';
+import '../../core/theme/app_colors.dart';
 
 class EmptyState extends StatelessWidget {
   final IconData icon;
@@ -18,6 +18,8 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final appColors = AppColors.of(context);
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -28,19 +30,19 @@ class EmptyState extends StatelessWidget {
               width: 80,
               height: 80,
               decoration: BoxDecoration(
-                color: AppTheme.navyCard,
+                color: appColors.surface,
                 shape: BoxShape.circle,
-                border: Border.all(color: AppTheme.navyBorder),
+                border: Border.all(color: appColors.border),
               ),
-              child: Icon(icon, size: 36, color: AppTheme.textMuted),
+              child: Icon(icon, size: 36, color: appColors.textMuted),
             ),
             const SizedBox(height: 20),
             Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: AppTheme.textPrimary,
+                color: appColors.textPrimary,
               ),
               textAlign: TextAlign.center,
             ),
@@ -48,9 +50,9 @@ class EmptyState extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 subtitle!,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
-                  color: AppTheme.textMuted,
+                  color: appColors.textMuted,
                 ),
                 textAlign: TextAlign.center,
               ),

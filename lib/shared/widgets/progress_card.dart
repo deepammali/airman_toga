@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:percent_indicator/linear_percent_indicator.dart';
-import '../../core/theme/app_theme.dart';
+import '../../core/theme/app_colors.dart';
 
 class ProgressCard extends StatelessWidget {
   final String title;
@@ -21,14 +21,18 @@ class ProgressCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final clampedProgress = progress.clamp(0, 100);
-    final barColor = color ?? AppTheme.gold;
+    final appColors = AppColors.of(context);
+    final barColor = color ?? Theme.of(context).colorScheme.primary;
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.navyCard,
+        color: appColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.navyBorder),
+        border: Border.all(color: appColors.border),
+        boxShadow: [
+          BoxShadow(color: appColors.shadow, blurRadius: 6, offset: const Offset(0, 2)),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -38,10 +42,10 @@ class ProgressCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: AppTheme.textPrimary,
+                    color: appColors.textPrimary,
                   ),
                 ),
               ),
@@ -50,7 +54,7 @@ class ProgressCard extends StatelessWidget {
           ),
           if (subtitle != null) ...[
             const SizedBox(height: 4),
-            Text(subtitle!, style: const TextStyle(fontSize: 12, color: AppTheme.textMuted)),
+            Text(subtitle!, style: TextStyle(fontSize: 12, color: appColors.textMuted)),
           ],
           const SizedBox(height: 12),
           Row(
@@ -59,7 +63,7 @@ class ProgressCard extends StatelessWidget {
                 child: LinearPercentIndicator(
                   lineHeight: 6,
                   percent: clampedProgress / 100,
-                  backgroundColor: AppTheme.navyBorder,
+                  backgroundColor: appColors.border,
                   progressColor: barColor,
                   barRadius: const Radius.circular(4),
                   padding: EdgeInsets.zero,

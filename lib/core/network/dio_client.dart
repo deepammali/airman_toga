@@ -33,17 +33,15 @@ class DioClient {
       LogInterceptor(
         requestBody: true,
         responseBody: true,
-        logPrint: (obj) => debugPrint('[DIO] $obj'),
+        logPrint: (obj) => _logDio('[DIO] $obj'),
       ),
     ]);
 
     return dio;
   }
-}
 
-void debugPrint(String msg) {
   // ignore: avoid_print
-  print(msg);
+  static void _logDio(String msg) => print(msg);
 }
 
 /// Attaches Bearer token to every request
@@ -152,6 +150,23 @@ class _MockInterceptor extends Interceptor {
           'last_flight': '2026-05-10',
         },
         'notifications_unread': 3,
+        'weather': {
+          'airport_code': 'VOMM',
+          'location': 'Chennai, India',
+          'temperature': 37,
+          'condition': 'Marginal VFR',
+          'pressure': 1004,
+          'wind': '120°/13 KT',
+          'visibility': '6000 m',
+          'cloud': 'FEW 2000 ft',
+          'time': '10:00Z',
+          'weather_icon': 'partly_cloudy',
+        },
+        'study_streak': 1,
+        'focus_time_mins': 0,
+        'advisory_count': 8,
+        'information_count': 33,
+        'active_upcoming': 41,
       };
 
   List<Map<String, dynamic>> _mockStudySubjects() => [
@@ -236,17 +251,42 @@ class _MockInterceptor extends Interceptor {
 
   Map<String, dynamic> _mockSubjectDetail(String path) {
     final id = path.split('/').last;
+    // Return subject-specific data based on ID
+    final subjectMap = _mockStudySubjects().firstWhere(
+      (s) => s['id'] == id,
+      orElse: () => _mockStudySubjects().first,
+    );
     return {
       'id': id,
-      'subject': 'Meteorology',
-      'progress': 72,
-      'lessons_completed': 18,
-      'total_lessons': 25,
-      'quiz_score': 81,
-      'status': 'In Progress',
-      'description':
-          'Study of atmospheric phenomena including weather patterns, clouds, pressure systems, and their impact on aviation safety.',
-      'chapters': [
+      'subject': subjectMap['subject'],
+      'progress': subjectMap['progress'],
+      'lessons_completed': subjectMap['lessons_completed'],
+      'total_lessons': subjectMap['total_lessons'],
+      'quiz_score': subjectMap['quiz_score'],
+      'status': subjectMap['status'],
+      'color_hex': subjectMap['color_hex'],
+      'icon': subjectMap['icon'],
+      'description': _subjectDescription(id),
+      'chapters': _subjectChapters(id),
+    };
+  }
+
+  String _subjectDescription(String id) {
+    const descriptions = {
+      'sub_air_reg': 'Comprehensive study of aviation law, DGCA regulations, and air traffic rules governing Indian airspace.',
+      'sub_met': 'Study of atmospheric phenomena including weather patterns, clouds, pressure systems, and their impact on aviation safety.',
+      'sub_nav': 'Principles of air navigation including map reading, dead reckoning, radio navigation, and GPS systems.',
+      'sub_tech_gen': 'General technical knowledge covering aircraft systems, engines, and principles of flight.',
+      'sub_tech_spec': 'Type-specific technical knowledge for Cessna 172 aircraft systems and performance.',
+      'sub_air_nav': 'Advanced air navigation techniques including flight planning, fuel calculations, and route optimization.',
+      'sub_rtr': 'Radio telephony procedures, communication protocols, and phraseology for aviation.',
+    };
+    return descriptions[id] ?? 'Subject description not available.';
+  }
+
+  List<Map<String, dynamic>> _subjectChapters(String id) {
+    const chaptersMap = {
+      'sub_met': [
         {'id': 'ch_001', 'chapter': 'Atmosphere', 'completed': true, 'duration_mins': 45},
         {'id': 'ch_002', 'chapter': 'Pressure Systems', 'completed': true, 'duration_mins': 60},
         {'id': 'ch_003', 'chapter': 'Wind Patterns', 'completed': true, 'duration_mins': 50},
@@ -255,7 +295,27 @@ class _MockInterceptor extends Interceptor {
         {'id': 'ch_006', 'chapter': 'Icing Conditions', 'completed': false, 'duration_mins': 40},
         {'id': 'ch_007', 'chapter': 'Visibility and Fog', 'completed': false, 'duration_mins': 35},
       ],
+      'sub_air_reg': [
+        {'id': 'ch_101', 'chapter': 'DGCA Regulations', 'completed': true, 'duration_mins': 50},
+        {'id': 'ch_102', 'chapter': 'Air Traffic Rules', 'completed': true, 'duration_mins': 55},
+        {'id': 'ch_103', 'chapter': 'Licensing Requirements', 'completed': true, 'duration_mins': 40},
+        {'id': 'ch_104', 'chapter': 'Airspace Classification', 'completed': true, 'duration_mins': 45},
+        {'id': 'ch_105', 'chapter': 'International Conventions', 'completed': true, 'duration_mins': 60},
+      ],
+      'sub_nav': [
+        {'id': 'ch_201', 'chapter': 'Map Reading', 'completed': true, 'duration_mins': 50},
+        {'id': 'ch_202', 'chapter': 'Dead Reckoning', 'completed': true, 'duration_mins': 55},
+        {'id': 'ch_203', 'chapter': 'Radio Navigation', 'completed': false, 'duration_mins': 60},
+        {'id': 'ch_204', 'chapter': 'GPS Navigation', 'completed': false, 'duration_mins': 45},
+      ],
     };
+    return List<Map<String, dynamic>>.from(
+      chaptersMap[id] ?? [
+        {'id': 'ch_def_1', 'chapter': 'Introduction', 'completed': false, 'duration_mins': 30},
+        {'id': 'ch_def_2', 'chapter': 'Core Concepts', 'completed': false, 'duration_mins': 45},
+        {'id': 'ch_def_3', 'chapter': 'Advanced Topics', 'completed': false, 'duration_mins': 50},
+      ],
+    );
   }
 
   Map<String, dynamic> _mockLogbookSummary() => {

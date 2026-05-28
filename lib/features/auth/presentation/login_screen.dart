@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../providers/auth_provider.dart';
@@ -37,8 +38,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final appColors = AppColors.of(context);
+
     return Scaffold(
-      backgroundColor: AppTheme.navyDark,
+      backgroundColor: appColors.background,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -48,7 +51,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               const SizedBox(height: 60),
 
               // Logo + Brand
-              _buildBrand()
+              _buildBrand(appColors)
                   .animate()
                   .fadeIn(duration: 600.ms)
                   .slideY(begin: -0.2, end: 0, duration: 600.ms, curve: Curves.easeOut),
@@ -56,7 +59,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               const SizedBox(height: 56),
 
               // Mock Cadet Card
-              _buildCadetCard()
+              _buildCadetCard(appColors)
                   .animate()
                   .fadeIn(delay: 300.ms, duration: 500.ms)
                   .slideY(begin: 0.15, end: 0, duration: 500.ms, curve: Curves.easeOut),
@@ -81,7 +84,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               Center(
                 child: Text(
                   'Mock cadet profile — for assessment only',
-                  style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                  style: TextStyle(fontSize: 12, color: appColors.textMuted),
                 ),
               )
                   .animate()
@@ -90,7 +93,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               const SizedBox(height: 48),
 
               // Footer
-              _buildFooter().animate().fadeIn(delay: 700.ms),
+              _buildFooter(appColors).animate().fadeIn(delay: 700.ms),
             ],
           ),
         ),
@@ -98,7 +101,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 
-  Widget _buildBrand() {
+  Widget _buildBrand(AppColors appColors) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -107,25 +110,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           width: 56,
           height: 56,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [AppTheme.gold, AppTheme.goldDark],
+            gradient: LinearGradient(
+              colors: [Theme.of(context).colorScheme.primary, Theme.of(context).colorScheme.primary.withValues(alpha: 0.8)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
             borderRadius: BorderRadius.circular(14),
           ),
-          child: const Icon(Icons.flight, color: AppTheme.navyDark, size: 28),
+          child: const Icon(Icons.flight, color: Colors.white, size: 28),
         ),
         const SizedBox(height: 20),
         RichText(
-          text: const TextSpan(
+          text: TextSpan(
             children: [
               TextSpan(
                 text: 'TOGA',
                 style: TextStyle(
                   fontSize: 40,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.textPrimary,
+                  color: appColors.textPrimary,
                   letterSpacing: -1,
                 ),
               ),
@@ -133,11 +136,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'AI-Powered Pilot Learning Platform',
           style: TextStyle(
             fontSize: 15,
-            color: AppTheme.textSecondary,
+            color: appColors.textSecondary,
             fontWeight: FontWeight.w400,
           ),
         ),
@@ -153,9 +156,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
             ),
             const SizedBox(width: 6),
-            const Text(
+            Text(
               'AIRMAN Aeronautics Pvt. Ltd.',
-              style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
+              style: TextStyle(fontSize: 12, color: appColors.textMuted),
             ),
           ],
         ),
@@ -163,16 +166,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 
-  Widget _buildCadetCard() {
+  Widget _buildCadetCard(AppColors appColors) {
+    final primary = Theme.of(context).colorScheme.primary;
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppTheme.navyCard,
+        color: appColors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppTheme.gold.withOpacity(0.3)),
+        border: Border.all(color: primary.withValues(alpha: 0.3)),
         boxShadow: [
           BoxShadow(
-            color: AppTheme.gold.withOpacity(0.06),
+            color: primary.withValues(alpha: 0.06),
             blurRadius: 20,
             offset: const Offset(0, 4),
           ),
@@ -189,7 +194,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      AppTheme.accentBlue.withOpacity(0.8),
+                      AppTheme.accentBlue.withValues(alpha: 0.8),
                       AppTheme.accentBlue,
                     ],
                   ),
@@ -211,28 +216,28 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Arjun Menon',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: AppTheme.textPrimary,
+                        color: appColors.textPrimary,
                       ),
                     ),
                     Container(
                       margin: const EdgeInsets.only(top: 4),
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                       decoration: BoxDecoration(
-                        color: AppTheme.gold.withOpacity(0.15),
+                        color: primary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: AppTheme.gold.withOpacity(0.3)),
+                        border: Border.all(color: primary.withValues(alpha: 0.3)),
                       ),
-                      child: const Text(
+                      child: Text(
                         'CADET',
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.gold,
+                          color: primary,
                           letterSpacing: 1,
                         ),
                       ),
@@ -243,38 +248,38 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ],
           ),
           const SizedBox(height: 20),
-          const Divider(color: AppTheme.navyBorder),
+          Divider(color: appColors.border),
           const SizedBox(height: 16),
-          _infoRow(Icons.school_outlined, 'Course', 'PPL — Private Pilot Licence'),
+          _infoRow(appColors, Icons.school_outlined, 'Course', 'PPL — Private Pilot Licence'),
           const SizedBox(height: 10),
-          _infoRow(Icons.timeline_rounded, 'Stage', 'Navigation Phase'),
+          _infoRow(appColors, Icons.timeline_rounded, 'Stage', 'Navigation Phase'),
           const SizedBox(height: 10),
-          _infoRow(Icons.business_rounded, 'FTO', 'AIRMAN Flight Academy'),
+          _infoRow(appColors, Icons.business_rounded, 'FTO', 'AIRMAN Flight Academy'),
           const SizedBox(height: 10),
-          _infoRow(Icons.person_outline_rounded, 'Instructor', 'Capt. R. Sharma'),
+          _infoRow(appColors, Icons.person_outline_rounded, 'Instructor', 'Capt. R. Sharma'),
           const SizedBox(height: 10),
-          _infoRow(Icons.location_on_outlined, 'Base', 'Chennai, Tamil Nadu'),
+          _infoRow(appColors, Icons.location_on_outlined, 'Base', 'Chennai, Tamil Nadu'),
         ],
       ),
     );
   }
 
-  Widget _infoRow(IconData icon, String label, String value) {
+  Widget _infoRow(AppColors appColors, IconData icon, String label, String value) {
     return Row(
       children: [
-        Icon(icon, size: 16, color: AppTheme.textMuted),
+        Icon(icon, size: 16, color: appColors.textMuted),
         const SizedBox(width: 10),
         Text(
           '$label  ',
-          style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+          style: TextStyle(fontSize: 12, color: appColors.textMuted),
         ),
         Expanded(
           child: Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w500,
-              color: AppTheme.textPrimary,
+              color: appColors.textPrimary,
             ),
             overflow: TextOverflow.ellipsis,
           ),
@@ -283,19 +288,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 
-  Widget _buildFooter() {
+  Widget _buildFooter(AppColors appColors) {
     return Column(
       children: [
-        const Divider(color: AppTheme.navyBorder),
+        Divider(color: appColors.border),
         const SizedBox(height: 16),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.shield_outlined, size: 14, color: AppTheme.textMuted),
+            Icon(Icons.shield_outlined, size: 14, color: appColors.textMuted),
             const SizedBox(width: 6),
-            const Text(
+            Text(
               'Secured by AIRMAN Auth · TOGA v1.0.0',
-              style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
+              style: TextStyle(fontSize: 11, color: appColors.textMuted),
             ),
           ],
         ),

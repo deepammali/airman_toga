@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/error_state.dart';
@@ -15,9 +16,11 @@ class LogbookScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final logbookAsync = ref.watch(logbookProvider);
+    final appColors = AppColors.of(context);
+    final primary = Theme.of(context).colorScheme.primary;
 
     return Scaffold(
-      backgroundColor: AppTheme.navyDark,
+      backgroundColor: appColors.background,
       appBar: AppBar(
         title: const Text('Logbook'),
         leading: IconButton(
@@ -32,8 +35,8 @@ class LogbookScreen extends ConsumerWidget {
           onRetry: () => ref.invalidate(logbookProvider),
         ),
         data: (summary) => RefreshIndicator(
-          color: AppTheme.gold,
-          backgroundColor: AppTheme.navyCard,
+          color: primary,
+          backgroundColor: appColors.surface,
           onRefresh: () async => ref.invalidate(logbookProvider),
           child: _LogbookContent(summary: summary),
         ),
@@ -49,28 +52,30 @@ class _LogbookContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final appColors = AppColors.of(context);
+
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
         // Header stats
-        _buildHoursGrid().animate().fadeIn(duration: 400.ms),
+        _buildHoursGrid(appColors).animate().fadeIn(duration: 400.ms),
         const SizedBox(height: 20),
 
         // Recency Status
-        _buildRecencyCard().animate().fadeIn(delay: 100.ms, duration: 400.ms),
+        _buildRecencyCard(appColors).animate().fadeIn(delay: 100.ms, duration: 400.ms),
         const SizedBox(height: 20),
 
         // Recent Entries Header
         Row(
           children: [
-            const Text(
+            Text(
               'Recent Flights',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: appColors.textPrimary),
             ),
             const Spacer(),
             Text(
               '${summary.recentEntries.length} entries',
-              style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+              style: TextStyle(fontSize: 12, color: appColors.textMuted),
             ),
           ],
         ).animate().fadeIn(delay: 200.ms),
@@ -96,7 +101,7 @@ class _LogbookContent extends StatelessWidget {
     );
   }
 
-  Widget _buildHoursGrid() {
+  Widget _buildHoursGrid(AppColors appColors) {
     return GridView.count(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -105,21 +110,24 @@ class _LogbookContent extends StatelessWidget {
       crossAxisSpacing: 10,
       childAspectRatio: 2.0,
       children: [
-        _hourCard('${summary.totalHours}h', 'Total Hours', AppTheme.gold, Icons.flight),
-        _hourCard('${summary.soloHours}h', 'Solo Hours', AppTheme.accentGreen, Icons.person_rounded),
-        _hourCard('${summary.dualHours}h', 'Dual Hours', AppTheme.accentBlue, Icons.people_rounded),
-        _hourCard(summary.lastFlight, 'Last Flight', AppTheme.accentOrange, Icons.event_rounded),
+        _hourCard(appColors, '${summary.totalHours}h', 'Total Hours', AppTheme.gold, Icons.flight),
+        _hourCard(appColors, '${summary.soloHours}h', 'Solo Hours', AppTheme.accentGreen, Icons.person_rounded),
+        _hourCard(appColors, '${summary.dualHours}h', 'Dual Hours', AppTheme.accentBlue, Icons.people_rounded),
+        _hourCard(appColors, summary.lastFlight, 'Last Flight', AppTheme.accentOrange, Icons.event_rounded),
       ],
     );
   }
 
-  Widget _hourCard(String value, String label, Color color, IconData icon) {
+  Widget _hourCard(AppColors appColors, String value, String label, Color color, IconData icon) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: AppTheme.navyCard,
+        color: appColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppTheme.navyBorder),
+        border: Border.all(color: appColors.border),
+        boxShadow: [
+          BoxShadow(color: appColors.shadow, blurRadius: 6, offset: const Offset(0, 2)),
+        ],
       ),
       child: Row(
         children: [
@@ -127,7 +135,7 @@ class _LogbookContent extends StatelessWidget {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: color.withOpacity(0.12),
+              color: color.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(9),
             ),
             child: Icon(icon, size: 18, color: color),
@@ -140,10 +148,10 @@ class _LogbookContent extends StatelessWidget {
               children: [
                 Text(
                   value,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: appColors.textPrimary),
                   overflow: TextOverflow.ellipsis,
                 ),
-                Text(label, style: const TextStyle(fontSize: 10, color: AppTheme.textMuted)),
+                Text(label, style: TextStyle(fontSize: 10, color: appColors.textMuted)),
               ],
             ),
           ),
@@ -152,17 +160,17 @@ class _LogbookContent extends StatelessWidget {
     );
   }
 
-  Widget _buildRecencyCard() {
+  Widget _buildRecencyCard(AppColors appColors) {
     final isCurrent = summary.recencyStatus == 'Current';
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: isCurrent
-            ? AppTheme.accentGreen.withOpacity(0.08)
-            : AppTheme.accentOrange.withOpacity(0.08),
+            ? AppTheme.accentGreen.withValues(alpha: 0.08)
+            : AppTheme.accentOrange.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: isCurrent ? AppTheme.accentGreen.withOpacity(0.3) : AppTheme.accentOrange.withOpacity(0.3),
+          color: isCurrent ? AppTheme.accentGreen.withValues(alpha: 0.3) : AppTheme.accentOrange.withValues(alpha: 0.3),
         ),
       ),
       child: Row(
@@ -190,7 +198,7 @@ class _LogbookContent extends StatelessWidget {
                   isCurrent
                       ? 'You meet all recency/currency requirements.'
                       : 'Please check with your instructor.',
-                  style: const TextStyle(fontSize: 11, color: AppTheme.textMuted),
+                  style: TextStyle(fontSize: 11, color: appColors.textMuted),
                 ),
               ],
             ),
@@ -211,13 +219,15 @@ class _LogbookEntryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isSolo = entry.type == 'solo';
     final typeColor = isSolo ? AppTheme.accentGreen : AppTheme.accentBlue;
+    final appColors = AppColors.of(context);
+    final primary = Theme.of(context).colorScheme.primary;
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppTheme.navyCard,
+        color: appColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppTheme.navyBorder),
+        border: Border.all(color: appColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -227,9 +237,9 @@ class _LogbookEntryCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: typeColor.withOpacity(0.1),
+                  color: typeColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: typeColor.withOpacity(0.3)),
+                  border: Border.all(color: typeColor.withValues(alpha: 0.3)),
                 ),
                 child: Text(
                   entry.type.toUpperCase(),
@@ -239,18 +249,18 @@ class _LogbookEntryCard extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 entry.date,
-                style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                style: TextStyle(fontSize: 12, color: appColors.textMuted),
               ),
               const Spacer(),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                 decoration: BoxDecoration(
-                  color: AppTheme.navyMid,
+                  color: primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
                   '${entry.duration}h',
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.gold),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: primary),
                 ),
               ),
             ],
@@ -258,41 +268,41 @@ class _LogbookEntryCard extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             entry.lesson,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: appColors.textPrimary),
           ),
           const SizedBox(height: 4),
           Row(
             children: [
-              const Icon(Icons.airplanemode_active_rounded, size: 12, color: AppTheme.textMuted),
+              Icon(Icons.airplanemode_active_rounded, size: 12, color: appColors.textMuted),
               const SizedBox(width: 4),
               Text(
                 '${entry.aircraft}${entry.registration != null ? ' · ${entry.registration}' : ''}',
-                style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                style: TextStyle(fontSize: 12, color: appColors.textSecondary),
               ),
               const SizedBox(width: 12),
-              const Icon(Icons.route_rounded, size: 12, color: AppTheme.textMuted),
+              Icon(Icons.route_rounded, size: 12, color: appColors.textMuted),
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
                   entry.route,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                  style: TextStyle(fontSize: 12, color: appColors.textSecondary),
                 ),
               ),
             ],
           ),
           if (entry.remarks != null) ...[
             const SizedBox(height: 8),
-            const Divider(color: AppTheme.navyBorder, height: 1),
+            Divider(color: appColors.border, height: 1),
             const SizedBox(height: 8),
             Row(
               children: [
-                const Icon(Icons.comment_outlined, size: 11, color: AppTheme.textMuted),
+                Icon(Icons.comment_outlined, size: 11, color: appColors.textMuted),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     entry.remarks!,
-                    style: const TextStyle(fontSize: 11, color: AppTheme.textMuted, fontStyle: FontStyle.italic),
+                    style: TextStyle(fontSize: 11, color: appColors.textMuted, fontStyle: FontStyle.italic),
                   ),
                 ),
               ],

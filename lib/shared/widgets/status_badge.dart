@@ -20,22 +20,22 @@ class StatusBadge extends StatelessWidget {
   factory StatusBadge.fromSubjectStatus(SubjectStatus status) {
     switch (status) {
       case SubjectStatus.notStarted:
-        return StatusBadge(
-          label: status.label,
-          color: AppTheme.textMuted,
-          bgColor: AppTheme.navyBorder,
+        return const StatusBadge(
+          label: 'Not Started',
+          color: Color(0xFF9CA3AF),
+          bgColor: Color(0x269CA3AF),
         );
       case SubjectStatus.inProgress:
         return StatusBadge(
           label: status.label,
           color: AppTheme.accentBlue,
-          bgColor: AppTheme.accentBlue.withOpacity(0.15),
+          bgColor: AppTheme.accentBlue.withValues(alpha: 0.15),
         );
       case SubjectStatus.completed:
         return StatusBadge(
           label: status.label,
           color: AppTheme.accentGreen,
-          bgColor: AppTheme.accentGreen.withOpacity(0.15),
+          bgColor: AppTheme.accentGreen.withValues(alpha: 0.15),
         );
     }
   }
@@ -46,25 +46,25 @@ class StatusBadge extends StatelessWidget {
         return StatusBadge(
           label: status.label,
           color: AppTheme.accentOrange,
-          bgColor: AppTheme.accentOrange.withOpacity(0.15),
+          bgColor: AppTheme.accentOrange.withValues(alpha: 0.15),
         );
       case SyncStatus.syncing:
         return StatusBadge(
           label: status.label,
           color: AppTheme.accentBlue,
-          bgColor: AppTheme.accentBlue.withOpacity(0.15),
+          bgColor: AppTheme.accentBlue.withValues(alpha: 0.15),
         );
       case SyncStatus.synced:
         return StatusBadge(
           label: status.label,
           color: AppTheme.accentGreen,
-          bgColor: AppTheme.accentGreen.withOpacity(0.15),
+          bgColor: AppTheme.accentGreen.withValues(alpha: 0.15),
         );
       case SyncStatus.failed:
         return StatusBadge(
           label: status.label,
           color: AppTheme.accentRed,
-          bgColor: AppTheme.accentRed.withOpacity(0.15),
+          bgColor: AppTheme.accentRed.withValues(alpha: 0.15),
         );
     }
   }
@@ -74,9 +74,9 @@ class StatusBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: bgColor ?? color.withOpacity(0.15),
+        color: bgColor ?? color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.3), width: 1),
+        border: Border.all(color: color.withValues(alpha: 0.3), width: 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

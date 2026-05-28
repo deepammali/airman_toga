@@ -58,6 +58,58 @@ class DashboardLogbook {
       };
 }
 
+class WeatherData {
+  final String airportCode;
+  final String location;
+  final int temperature;
+  final String condition;
+  final int pressure;
+  final String wind;
+  final String visibility;
+  final String cloud;
+  final String time;
+  final String weatherIcon;
+
+  const WeatherData({
+    required this.airportCode,
+    required this.location,
+    required this.temperature,
+    required this.condition,
+    required this.pressure,
+    required this.wind,
+    required this.visibility,
+    required this.cloud,
+    required this.time,
+    required this.weatherIcon,
+  });
+
+  factory WeatherData.fromJson(Map<String, dynamic> json) => WeatherData(
+        airportCode: json['airport_code'] as String,
+        location: json['location'] as String,
+        temperature: (json['temperature'] as num).toInt(),
+        condition: json['condition'] as String,
+        pressure: (json['pressure'] as num).toInt(),
+        wind: json['wind'] as String,
+        visibility: json['visibility'] as String,
+        cloud: json['cloud'] as String,
+        time: json['time'] as String,
+        weatherIcon: json['weather_icon'] as String? ?? 'partly_cloudy',
+      );
+
+  Map<String, dynamic> toJson() => {
+        'airport_code': airportCode,
+        'location': location,
+        'temperature': temperature,
+        'condition': condition,
+        'pressure': pressure,
+        'wind': wind,
+        'visibility': visibility,
+        'cloud': cloud,
+        'time': time,
+        'weather_icon': weatherIcon,
+      };
+}
+
 class DashboardData {
   final String cadetName;
   final String course;
@@ -68,6 +120,12 @@ class DashboardData {
   final UpcomingFlight? upcomingFlight;
   final DashboardLogbook logbook;
   final int notificationsUnread;
+  final WeatherData? weather;
+  final int studyStreak;
+  final int focusTimeMins;
+  final int advisoryCount;
+  final int informationCount;
+  final int activeUpcoming;
 
   const DashboardData({
     required this.cadetName,
@@ -79,6 +137,12 @@ class DashboardData {
     this.upcomingFlight,
     required this.logbook,
     required this.notificationsUnread,
+    this.weather,
+    this.studyStreak = 0,
+    this.focusTimeMins = 0,
+    this.advisoryCount = 0,
+    this.informationCount = 0,
+    this.activeUpcoming = 0,
   });
 
   factory DashboardData.fromJson(Map<String, dynamic> json) => DashboardData(
@@ -93,6 +157,14 @@ class DashboardData {
             : null,
         logbook: DashboardLogbook.fromJson(json['logbook'] as Map<String, dynamic>),
         notificationsUnread: (json['notifications_unread'] as num? ?? 0).toInt(),
+        weather: json['weather'] != null
+            ? WeatherData.fromJson(json['weather'] as Map<String, dynamic>)
+            : null,
+        studyStreak: (json['study_streak'] as num? ?? 0).toInt(),
+        focusTimeMins: (json['focus_time_mins'] as num? ?? 0).toInt(),
+        advisoryCount: (json['advisory_count'] as num? ?? 0).toInt(),
+        informationCount: (json['information_count'] as num? ?? 0).toInt(),
+        activeUpcoming: (json['active_upcoming'] as num? ?? 0).toInt(),
       );
 
   Map<String, dynamic> toJson() => {
@@ -105,5 +177,11 @@ class DashboardData {
         'upcoming_flight': upcomingFlight?.toJson(),
         'logbook': logbook.toJson(),
         'notifications_unread': notificationsUnread,
+        'weather': weather?.toJson(),
+        'study_streak': studyStreak,
+        'focus_time_mins': focusTimeMins,
+        'advisory_count': advisoryCount,
+        'information_count': informationCount,
+        'active_upcoming': activeUpcoming,
       };
 }

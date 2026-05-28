@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:percent_indicator/linear_percent_indicator.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/error_state.dart';
@@ -18,15 +19,12 @@ class StudySubjectsScreen extends ConsumerWidget {
     final filtered = ref.watch(filteredSubjectsProvider);
     final filter = ref.watch(subjectFilterProvider);
     final search = ref.watch(subjectSearchProvider);
+    final appColors = AppColors.of(context);
 
     return Scaffold(
-      backgroundColor: AppTheme.navyDark,
+      backgroundColor: appColors.background,
       appBar: AppBar(
         title: const Text('Study Subjects'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded),
-          onPressed: () => context.pop(),
-        ),
       ),
       body: Column(
         children: [
@@ -36,7 +34,7 @@ class StudySubjectsScreen extends ConsumerWidget {
           // Content
           Expanded(
             child: filtered.when(
-              loading: () => _buildSkeletons(),
+              loading: () => _buildSkeletons(appColors),
               error: (e, _) => ErrorState(
                 message: e.toString(),
                 onRetry: () => ref.invalidate(studySubjectsProvider),
@@ -66,7 +64,7 @@ class StudySubjectsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildSkeletons() {
+  Widget _buildSkeletons(AppColors appColors) {
     return ListView.separated(
       padding: const EdgeInsets.all(20),
       itemCount: 5,
@@ -74,13 +72,13 @@ class StudySubjectsScreen extends ConsumerWidget {
       itemBuilder: (_, i) => Container(
         height: 100,
         decoration: BoxDecoration(
-          color: AppTheme.navyCard,
+          color: appColors.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppTheme.navyBorder),
+          border: Border.all(color: appColors.border),
         ),
       ).animate(onPlay: (c) => c.repeat()).shimmer(
             duration: 1200.ms,
-            color: AppTheme.navyBorder.withOpacity(0.6),
+            color: appColors.shimmer.withValues(alpha: 0.6),
           ),
     );
   }
@@ -94,21 +92,23 @@ class _SearchAndFilter extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final appColors = AppColors.of(context);
+
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-      color: AppTheme.navyDark,
+      color: appColors.background,
       child: Column(
         children: [
           // Search Bar
           TextField(
             onChanged: (v) => ref.read(subjectSearchProvider.notifier).state = v,
-            style: const TextStyle(color: AppTheme.textPrimary, fontSize: 14),
+            style: TextStyle(color: appColors.textPrimary, fontSize: 14),
             decoration: InputDecoration(
               hintText: 'Search subjects...',
-              prefixIcon: const Icon(Icons.search_rounded, color: AppTheme.textMuted, size: 20),
+              prefixIcon: Icon(Icons.search_rounded, color: appColors.textMuted, size: 20),
               suffixIcon: search.isNotEmpty
                   ? IconButton(
-                      icon: const Icon(Icons.close_rounded, color: AppTheme.textMuted, size: 18),
+                      icon: Icon(Icons.close_rounded, color: appColors.textMuted, size: 18),
                       onPressed: () => ref.read(subjectSearchProvider.notifier).state = '',
                     )
                   : null,
@@ -155,16 +155,19 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final appColors = AppColors.of(context);
+    final primary = Theme.of(context).colorScheme.primary;
+
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected ? AppTheme.gold.withOpacity(0.15) : AppTheme.navyCard,
+          color: isSelected ? primary.withValues(alpha: 0.15) : appColors.surface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? AppTheme.gold : AppTheme.navyBorder,
+            color: isSelected ? primary : appColors.border,
             width: isSelected ? 1.5 : 1,
           ),
         ),
@@ -173,7 +176,7 @@ class _FilterChip extends StatelessWidget {
           style: TextStyle(
             fontSize: 12,
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-            color: isSelected ? AppTheme.gold : AppTheme.textSecondary,
+            color: isSelected ? primary : appColors.textSecondary,
           ),
         ),
       ),
@@ -188,25 +191,30 @@ class _SubjectCard extends ConsumerWidget {
   const _SubjectCard({required this.subject, required this.index});
 
   Color _parseColor(String? hex) {
-    if (hex == null) return AppTheme.gold;
+    if (hex == null) return AppTheme.accentBlue;
     try {
       return Color(int.parse(hex.replaceFirst('#', '0xFF')));
     } catch (_) {
-      return AppTheme.gold;
+      return AppTheme.accentBlue;
     }
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final color = _parseColor(subject.colorHex);
+    final appColors = AppColors.of(context);
+
     return GestureDetector(
       onTap: () => context.push('/study/${subject.id}'),
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppTheme.navyCard,
+          color: appColors.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppTheme.navyBorder),
+          border: Border.all(color: appColors.border),
+          boxShadow: [
+            BoxShadow(color: appColors.shadow, blurRadius: 6, offset: const Offset(0, 2)),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -217,9 +225,9 @@ class _SubjectCard extends ConsumerWidget {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: color.withOpacity(0.12),
+                    color: color.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: color.withOpacity(0.3)),
+                    border: Border.all(color: color.withValues(alpha: 0.3)),
                   ),
                   child: Icon(_getIcon(subject.icon), size: 20, color: color),
                 ),
@@ -230,16 +238,16 @@ class _SubjectCard extends ConsumerWidget {
                     children: [
                       Text(
                         subject.subject,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.textPrimary,
+                          color: appColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         '${subject.lessonsCompleted}/${subject.totalLessons} lessons',
-                        style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                        style: TextStyle(fontSize: 12, color: appColors.textMuted),
                       ),
                     ],
                   ),
@@ -254,7 +262,7 @@ class _SubjectCard extends ConsumerWidget {
                   child: LinearPercentIndicator(
                     lineHeight: 5,
                     percent: subject.progress / 100,
-                    backgroundColor: AppTheme.navyBorder,
+                    backgroundColor: appColors.border,
                     progressColor: color,
                     barRadius: const Radius.circular(4),
                     padding: EdgeInsets.zero,
@@ -272,11 +280,11 @@ class _SubjectCard extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(width: 16),
-                const Icon(Icons.quiz_outlined, size: 12, color: AppTheme.textMuted),
+                Icon(Icons.quiz_outlined, size: 12, color: appColors.textMuted),
                 const SizedBox(width: 4),
                 Text(
                   '${subject.quizScore}',
-                  style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                  style: TextStyle(fontSize: 12, color: appColors.textSecondary),
                 ),
               ],
             ),

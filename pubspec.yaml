@@ -13,7 +13,6 @@ dependencies:
 
   # State Management
   flutter_riverpod: ^2.6.1
-  riverpod_annotation: ^2.3.5
 
   # Navigation
   go_router: ^14.6.3

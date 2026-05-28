@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import 'app_button.dart';
 
@@ -14,6 +15,8 @@ class ErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final appColors = AppColors.of(context);
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -24,9 +27,9 @@ class ErrorState extends StatelessWidget {
               width: 80,
               height: 80,
               decoration: BoxDecoration(
-                color: AppTheme.accentRed.withOpacity(0.1),
+                color: AppTheme.accentRed.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
-                border: Border.all(color: AppTheme.accentRed.withOpacity(0.3)),
+                border: Border.all(color: AppTheme.accentRed.withValues(alpha: 0.3)),
               ),
               child: const Icon(
                 Icons.error_outline_rounded,
@@ -35,18 +38,18 @@ class ErrorState extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            const Text(
+            Text(
               'Something went wrong',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: AppTheme.textPrimary,
+                color: appColors.textPrimary,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               message,
-              style: const TextStyle(fontSize: 13, color: AppTheme.textMuted),
+              style: TextStyle(fontSize: 13, color: appColors.textMuted),
               textAlign: TextAlign.center,
             ),
             if (onRetry != null) ...[
