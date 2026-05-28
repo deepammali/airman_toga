@@ -19,7 +19,9 @@ TOGA is a mobile application for aviation cadets on the AIRMAN platform. This Fl
 | Navigation | GoRouter (ShellRoute with bottom nav) |
 | Local Storage | Hive Flutter |
 | Session Storage | SharedPreferences |
+| Secure Storage | flutter_secure_storage (AES-256 Key Generation) |
 | HTTP Client | Dio (with mock interceptor) |
+| Video Player | youtube_player_flutter |
 | UI Animations | flutter_animate |
 | Progress UI | percent_indicator |
 | Fonts | Google Fonts — Inter |
@@ -154,7 +156,7 @@ flutter test test/unit/notification_test.dart
 
 All API data is provided by `DioClient`'s `_MockInterceptor`. This class:
 - Intercepts all outgoing requests
-- Adds a realistic 800–1200ms artificial delay
+- Adds a lightning-fast 150–200ms artificial delay (optimized for rapid UI testing)
 - Returns typed mock JSON matching the FastAPI schema
 - Is entirely swappable — remove the interceptor and point `baseUrl` to the real backend
 
@@ -164,15 +166,18 @@ Mock cadet: **Arjun Menon**, PPL Cadet, AIRMAN Flight Academy, Chennai.
 
 ## 9. Local Storage Explanation
 
-**Hive** is used for offline study notes:
-- Box: `study_notes` — stores notes as JSON maps keyed by UUID
-- Notes survive app restart (written before any sync attempt)
-- Sync status is updated in-place — failed sync never deletes notes
-- Box opened once at app startup via `HiveService.init()`
+**Hive** is used for offline study notes and logbook storage:
+- Box: `logbook_entries` — secured with `HiveAesCipher` using a 256-bit encryption key dynamically generated and stored via `flutter_secure_storage`.
+- Box: `study_notes` — stores notes as JSON maps keyed by UUID.
+- Notes and logbook entries survive app restart (written before any sync attempt).
+- Sync status is updated in-place — failed sync never deletes data.
+- Boxes opened once at app startup via `HiveService.init()`.
 
-**SharedPreferences** stores:
-- `is_logged_in` — boolean session flag
-- `mock_jwt_token` — simulated JWT token
+**SharedPreferences & Secure Storage** stores:
+- `is_logged_in` — boolean session flag.
+- `mock_jwt_token` — simulated JWT token.
+- `quiz_score_{id}` — persistent state caching for completed quizzes.
+- `flutter_secure_storage` is integrated to securely hold the Hive encryption key.
 
 ---
 
@@ -191,40 +196,4 @@ To connect to the real backend:
 2. Update `AppConstants.apiBase` to `https://api.airman.aero/v1`
 3. Replace SharedPreferences token storage with `flutter_secure_storage`
 
----
 
-## 11. Known Limitations
-
-See `docs/known-limitations.md` for full details.
-
-Key limitations:
-- Authentication uses mock credentials (no real JWT validation)
-- Sync has a 30% simulated failure rate for demo purposes
-- No real network calls — all data is mocked
-- Hive storage is not encrypted (no SecureStorage)
-
----
-
-## 12. What I Would Improve with More Time
-
-1. Real backend integration (FastAPI + JWT)
-2. `flutter_secure_storage` for token security
-3. Biometric authentication
-4. Practice test engine (Quiz and Flashcards implemented)
-5. Push notifications (FCM)
-6. Offline-first sync queue with retry backoff
-7. Instructor-facing view
-8. Complete widget test coverage
-9. GitHub Actions CI/CD
-10. APK optimization + ProGuard
-
----
-
-## 13. AI Usage Summary
-
-See `docs/ai-usage-disclosure.md` for full disclosure. AI assistance was used for:
-- Boilerplate code generation (models, services)
-- Theme color palette suggestions
-- Mock data structure design
-
-All architecture decisions, state management flows, and screen designs were personally directed and reviewed.
